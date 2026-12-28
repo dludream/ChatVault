@@ -87,6 +87,8 @@ function isThinkingDetails(el) {
 
 function isSafeThinkingTarget(node, rootEl) {
   if (!node || node === rootEl) return false;
+  // 不把同时包含最终回答的容器作为可整块删除的思考区。
+  if (callHook(HOOKS, 'containsAnswer', false, node)) return false;
   if (node.matches('[data-ai-role]') || node.querySelector('[data-ai-role]')) return false;
   if (SITE.unitSel && (node.matches(SITE.unitSel) || node.querySelector(SITE.unitSel))) return false;
   return true;
@@ -254,7 +256,7 @@ export function domToMarkdown(rootEl, opts = {}) {
       tag === 'model-thoughts' ||
       /think|reasoning|thought/i.test(clsStr) ||
       (tag === 'details' && isThinkingDetails(el));
-    if (isThinkEl && !ctx.inThink) {
+    if (isThinkEl && !ctx.inThink && !callHook(HOOKS, 'containsAnswer', false, el)) {
       if (reasoningMode === 'omit') return '';
       if ((el.textContent || '').trim().length > 0) {
         let inner = '';

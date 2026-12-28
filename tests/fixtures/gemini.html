@@ -12,10 +12,15 @@
           <div class="user-query-container">How do conditional types distribute over unions?</div>
         </user-query>
         <model-response id="model-response-1">
-          <model-thoughts>Recall naked type parameter rule.</model-thoughts>
-          <message-content>
-            <p>When <code>T</code> is a naked type parameter in <code>T extends U ? X : Y</code>, TypeScript distributes over union members.</p>
-          </message-content>
+          <div class="response-container has-thoughts">
+            <model-thoughts>
+              <button aria-expanded="false">Thinking</button>
+              <div class="markdown">Recall naked type parameter rule.</div>
+            </model-thoughts>
+            <message-content>
+              <p>When <code>T</code> is a naked type parameter in <code>T extends U ? X : Y</code>, TypeScript distributes over union members.</p>
+            </message-content>
+          </div>
           <message-actions>
             <copy-button><button type="button" aria-label="Copy response">Copy</button></copy-button>
             <thumb-up-button><button type="button" aria-label="Good response">Good</button></thumb-up-button>

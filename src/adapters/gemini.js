@@ -1,3 +1,12 @@
+const GEMINI_BODY = 'message-content, .model-response-text, .markdown';
+
+// 回复的外层也可能带有 thought 类名。真正的思考区可以包含自己的 Markdown。
+function containsGeminiAnswer(node) {
+  if (node.closest('model-thoughts')) return false;
+  return node.matches(GEMINI_BODY) ||
+    [...node.querySelectorAll(GEMINI_BODY)].some(el => !el.closest('model-thoughts'));
+}
+
 const adapter = {
   id: 'gemini',
   name: 'Gemini',
@@ -27,6 +36,12 @@ const adapter = {
     }
   `,
   hooks: {
+    containsAnswer: containsGeminiAnswer,
+    hasVisibleContent(el, isVisible) {
+      // Gemini 的回复外壳可能没有尺寸，只用正文判断，避免把操作按钮当成回复。
+      return el.matches('model-response') &&
+        [...el.querySelectorAll(GEMINI_BODY)].some(body => !body.closest('model-thoughts') && isVisible(body));
+    },
     getTurnId(el) {
       if (el.id) return el.id;
       const innerWithId = el.querySelector('[id^="user-query"], [id^="model-response"], [data-test-id]');
@@ -80,6 +95,7 @@ const adapter = {
     extractThinking(el) {
       const results = [];
       el.querySelectorAll('model-thoughts, [class*="thought"]').forEach((node) => {
+        if (containsGeminiAnswer(node)) return;
         const text = (node.textContent || '').trim();
         const collapsed = !!node.querySelector('[aria-expanded="false"]');
         if (text || collapsed) results.push({ text, collapsed, el: node });

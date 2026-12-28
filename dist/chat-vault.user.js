@@ -1763,6 +1763,15 @@
   })(),
   /* --- Adapter: gemini.js --- */
   (() => {
+    const GEMINI_BODY = 'message-content, .model-response-text, .markdown';
+
+    // 回复的外层也可能带有 thought 类名。真正的思考区可以包含自己的 Markdown。
+    function containsGeminiAnswer(node) {
+      if (node.closest('model-thoughts')) return false;
+      return node.matches(GEMINI_BODY) ||
+        [...node.querySelectorAll(GEMINI_BODY)].some(el => !el.closest('model-thoughts'));
+    }
+
     const adapter = {
       id: 'gemini',
       name: 'Gemini',
@@ -1792,6 +1801,12 @@
         }
       `,
       hooks: {
+        containsAnswer: containsGeminiAnswer,
+        hasVisibleContent(el, isVisible) {
+          // Gemini 的回复外壳可能没有尺寸，只用正文判断，避免把操作按钮当成回复。
+          return el.matches('model-response') &&
+            [...el.querySelectorAll(GEMINI_BODY)].some(body => !body.closest('model-thoughts') && isVisible(body));
+        },
         getTurnId(el) {
           if (el.id) return el.id;
           const innerWithId = el.querySelector('[id^="user-query"], [id^="model-response"], [data-test-id]');
@@ -1845,6 +1860,7 @@
         extractThinking(el) {
           const results = [];
           el.querySelectorAll('model-thoughts, [class*="thought"]').forEach((node) => {
+            if (containsGeminiAnswer(node)) return;
             const text = (node.textContent || '').trim();
             const collapsed = !!node.querySelector('[aria-expanded="false"]');
             if (text || collapsed) results.push({ text, collapsed, el: node });
@@ -2978,14 +2994,12 @@
     if (el.closest('[hidden], [aria-hidden="true"]')) return false;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    if (cs.display === 'contents') {
-      const ref = el.firstElementChild || el.parentElement;
-      if (!(ref instanceof Element)) return false;
-      const r = ref.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    }
-    const rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
+    const ref = cs.display === 'contents' ? el.firstElementChild || el.parentElement : el;
+    if (!(ref instanceof Element)) return false;
+    const rect = ref.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return true;
+    // 外层没有布局尺寸时，允许站点检查正文。显式隐藏的元素已在上方排除。
+    return callHook(HOOKS, 'hasVisibleContent', false, el, isVisibleEl);
   }
 
   function getActiveScope() {
@@ -4154,6 +4168,8 @@
 
   function isSafeThinkingTarget(node, rootEl) {
     if (!node || node === rootEl) return false;
+    // 不把同时包含最终回答的容器作为可整块删除的思考区。
+    if (callHook(HOOKS, 'containsAnswer', false, node)) return false;
     if (node.matches('[data-ai-role]') || node.querySelector('[data-ai-role]')) return false;
     if (SITE.unitSel && (node.matches(SITE.unitSel) || node.querySelector(SITE.unitSel))) return false;
     return true;
@@ -4321,7 +4337,7 @@
         tag === 'model-thoughts' ||
         /think|reasoning|thought/i.test(clsStr) ||
         (tag === 'details' && isThinkingDetails(el));
-      if (isThinkEl && !ctx.inThink) {
+      if (isThinkEl && !ctx.inThink && !callHook(HOOKS, 'containsAnswer', false, el)) {
         if (reasoningMode === 'omit') return '';
         if ((el.textContent || '').trim().length > 0) {
           let inner = '';

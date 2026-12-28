@@ -161,6 +161,30 @@ describe('Site Adapter contract, fixtures, diagnostic skeleton, and Custom Site 
       assert.equal(clone.querySelector('message-actions'), null);
       const md = env.api.domToMarkdown(clone);
       assert.ok(md.includes('conditional types distribute'));
+      // 检查最终导出内容，避免识别出两个角色却只保留提问。
+      units[1].el._rectFn = () => ({ width: 0, height: 0, top: 0 });
+      const items = await env.api.collect(null, { aborted: false });
+      const store = new Map(items.map(item => [item.id, item]));
+      const entries = env.api.listEntries(store);
+      assert.deepEqual([...entries.map(e => e.role)], ['user', 'assistant']);
+      const { mdText } = env.api.prepareMarkdownExport(store, new Set(entries.map(e => e.key)), entries);
+      assert.ok(mdText.includes('conditional types distribute'));
+      assert.ok(mdText.includes('distributes over union members'));
+      // 忽略思考时，PDF 和 Markdown 都必须保留同一容器里的最终回答。
+      const selected = new Set(entries.map(e => e.key));
+      const pdf = env.api.buildRoot(store, selected, 'compact', 'omit');
+      assert.ok(pdf.textContent.includes('conditional types distribute'));
+      assert.ok(pdf.textContent.includes('distributes over union members'));
+      assert.ok(!pdf.textContent.includes('Recall naked'));
+      const omitted = env.api.prepareMarkdownExport(store, selected, entries, { reasoningMode: 'omit' });
+      assert.ok(omitted.mdText.includes('distributes over union members'));
+      assert.ok(!omitted.mdText.includes('Recall naked'));
+
+      // 正文也不可见时，即使操作栏有尺寸也不应导出回复。
+      units[1].el.querySelector('message-content')._rectFn = units[1].el._rectFn;
+      const hiddenItems = await env.api.collect(null, { aborted: false });
+      const hiddenEntries = env.api.listEntries(new Map(hiddenItems.map(item => [item.id, item])));
+      assert.deepEqual([...hiddenEntries.map(e => e.role)], ['user']);
     }
 
     // Claude

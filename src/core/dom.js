@@ -154,14 +154,12 @@ export function isVisibleEl(el) {
   if (el.closest('[hidden], [aria-hidden="true"]')) return false;
   const cs = getComputedStyle(el);
   if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-  if (cs.display === 'contents') {
-    const ref = el.firstElementChild || el.parentElement;
-    if (!(ref instanceof Element)) return false;
-    const r = ref.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-  const rect = el.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
+  const ref = cs.display === 'contents' ? el.firstElementChild || el.parentElement : el;
+  if (!(ref instanceof Element)) return false;
+  const rect = ref.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) return true;
+  // 外层没有布局尺寸时，允许站点检查正文。显式隐藏的元素已在上方排除。
+  return callHook(HOOKS, 'hasVisibleContent', false, el, isVisibleEl);
 }
 
 export function getActiveScope() {
