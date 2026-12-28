@@ -59,7 +59,7 @@ flowchart LR
 
 ### 1. 安装用户脚本
 1. 在浏览器安装 [Tampermonkey](https://www.tampermonkey.net/) 或 Violentmonkey。
-2. 打开 [dist/chat-vault.user.js](./dist/chat-vault.user.js)（Raw 视图）点击安装。
+2. 点击 **[一键安装 ChatVault（最新 Release）](https://github.com/dludream/ChatVault/releases/latest/download/chat-vault.user.js)**，油猴会自动识别并弹出安装界面，后续发版也将自动检测更新（如需安装 `main` 分支最新开发版，可点击 [dist/chat-vault.user.js](https://raw.githubusercontent.com/dludream/ChatVault/main/dist/chat-vault.user.js)）。
 3. 使用方式：
    - **ChatGPT（Safe Mode）**：按下全局快捷键 `Alt+Shift+E` 或点击精简后的油猴 **Menu Command**（「打开 ChatVault（当前可见）」或「扫描完整对话并打开」），在统一风格的封闭 Shadow DOM **Isolated Picker** 中选择消息、预设格式、标签与主题（内置可视化诊断、站点规则编辑与可选悬浮入口开关），即可导出 PDF、Markdown、**Context Packet**、保存到本地库或唤起 Obsidian。
    - **DeepSeek / Gemini / Claude / WorkBuddy**：直接点击消息下方操作栏里的 **Turn Trigger** 按钮导出本轮，或按 `Alt+Shift+E` / 通过菜单导出完整对话。
@@ -81,20 +81,4 @@ flowchart LR
 
 ---
 
-## 本地开发与贡献
 
-```sh
-# 将 src/core/ 与 src/adapters/ 组装构建为 dist/chat-vault.user.js
-node scripts/build.mjs
-
-# 执行全量语法检查、Site Adapter 契约校验、安全红线扫描与自动化测试
-node scripts/check.mjs --ci
-```
-
-- 5 分钟新增一个 AI 站点适配器：请阅读 [src/adapters/README.md](./src/adapters/README.md)。
-- 油猴本地 `@require` 热加载与离线夹具验收指南：[docs/dev-setup.md](./docs/dev-setup.md)。
-- 架构决策记录（ADRs）：
-  - [ADR-0001: 1:1 A4 Print Density 排版规范](./docs/adr/0001-isolated-print-frame-typography.md)
-  - [ADR-0002: ChatGPT 零侵入 Safe Mode](./docs/adr/0002-zero-intrusion-safe-mode.md)
-  - [ADR-0003: 严格本地优先与零联网知识库导出](./docs/adr/0003-local-first-zero-network-knowledge-export.md)
-  - [ADR-0004: 单站点模块化适配器与零依赖构建](./docs/adr/0004-modular-site-adapters-and-zero-dep-build.md)

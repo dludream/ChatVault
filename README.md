@@ -59,7 +59,7 @@ flowchart LR
 
 ### 1. Install the Userscript
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or Violentmonkey in your browser.
-2. Open [dist/chat-vault.user.js](./dist/chat-vault.user.js) (raw view) and click **Install**.
+2. Click **[Install ChatVault (Latest Release)](https://github.com/dludream/ChatVault/releases/latest/download/chat-vault.user.js)** to install directly (Tampermonkey/Violentmonkey will auto-detect `.user.js` and auto-update on new releases). For the latest `main` build, use [dist/chat-vault.user.js](https://raw.githubusercontent.com/dludream/ChatVault/main/dist/chat-vault.user.js).
 3. Usage:
    - **On ChatGPT (Safe Mode)**: Press `Alt+Shift+E` or open the streamlined userscript **Menu Command** (**Visible Snapshot** with `0` scrolling, or **Scan Full Conversation**), select turns/format/tags in the unified Shadow DOM **Isolated Picker** (with built-in Diagnostics, Custom Site Rules, and auto/light/dark theme preferences), then export PDF, Markdown, **Context Packet**, **Save to Local Vault**, or **Open in Obsidian**.
    - **On DeepSeek / Gemini / Claude / WorkBuddy**: Click the **Turn Trigger** injected into any **Action Bar** to export that turn, or press `Alt+Shift+E` / use the **Menu Command** for full-conversation selection.
@@ -81,20 +81,4 @@ Verified automatically by [scripts/check.mjs](./scripts/check.mjs) on every comm
 
 ---
 
-## Development & Contributing
 
-```sh
-# Assemble dist/chat-vault.user.js from src/core/ + src/adapters/
-node scripts/build.mjs
-
-# Run syntax checks, Site Adapter contract audits, security redlines, and all tests
-node scripts/check.mjs --ci
-```
-
-- Adding a new AI chat site takes ~5 minutes — see [src/adapters/README.md](./src/adapters/README.md).
-- For local Tampermonkey `@require` workflow and offline HTML fixtures, see [docs/dev-setup.md](./docs/dev-setup.md).
-- Architecture Decision Records:
-  - [ADR-0001: 1:1 A4 Print Density Presets](./docs/adr/0001-isolated-print-frame-typography.md)
-  - [ADR-0002: Zero-Intrusion Safe Mode on ChatGPT](./docs/adr/0002-zero-intrusion-safe-mode.md)
-  - [ADR-0003: Strictly Local-First & Zero-Network Export](./docs/adr/0003-local-first-zero-network-knowledge-export.md)
-  - [ADR-0004: Modular One-File-Per-Site Adapters & Zero-Dependency Build](./docs/adr/0004-modular-site-adapters-and-zero-dep-build.md)

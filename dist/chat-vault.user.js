@@ -7,6 +7,8 @@
 // @description  Local-first AI chat exporter with modular Site Adapters, zero-intrusion Safe Mode, 1:1 A4 PDF Print Density, pure Markdown export, and Custom Site Rules.
 // @homepageURL  https://github.com/dludream/ChatVault
 // @supportURL   https://github.com/dludream/ChatVault/issues
+// @downloadURL  https://github.com/dludream/ChatVault/releases/latest/download/chat-vault.user.js
+// @updateURL    https://github.com/dludream/ChatVault/releases/latest/download/chat-vault.user.js
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @match        https://claude.ai/*

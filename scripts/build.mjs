@@ -66,6 +66,9 @@ export async function assembleUserscript() {
   const pkg = JSON.parse(fs.readFileSync(PKG_FILE, 'utf8'));
   const version = pkg.version;
   if (!version) throw new Error('package.json is missing "version"');
+  const repoUrl = (pkg.homepage || 'https://github.com/dludream/ChatVault').replace(/\/+$/, '');
+  const supportUrl = pkg.bugs?.url || `${repoUrl}/issues`;
+  const downloadUrl = `${repoUrl}/releases/latest/download/chat-vault.user.js`;
 
   const adapterFiles = fs
     .readdirSync(SRC_ADAPTERS)
@@ -104,13 +107,15 @@ export async function assembleUserscript() {
   const matchHeaders = allMatches.map((m) => `// @match        ${m}`).join('\n');
   const header = `// ==UserScript==
 // @name         ChatVault — Local-First AI Chat Exporter
-// @namespace    https://github.com/dludream/ChatVault
+// @namespace    ${repoUrl}
 // @version      ${version}
 // @author       dludream <admin@zhicuo.net>
 // @license      MIT
 // @description  Local-first AI chat exporter with modular Site Adapters, zero-intrusion Safe Mode, 1:1 A4 PDF Print Density, pure Markdown export, and Custom Site Rules.
-// @homepageURL  https://github.com/dludream/ChatVault
-// @supportURL   https://github.com/dludream/ChatVault/issues
+// @homepageURL  ${repoUrl}
+// @supportURL   ${supportUrl}
+// @downloadURL  ${downloadUrl}
+// @updateURL    ${downloadUrl}
 ${matchHeaders}
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
