@@ -13,9 +13,6 @@
   },
   "type": "module",
   "license": "MIT",
-  "bin": {
-    "chat-vault": "./cli/chat-vault.mjs"
-  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:check": "node scripts/build.mjs --check",

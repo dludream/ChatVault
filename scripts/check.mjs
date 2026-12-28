@@ -12,14 +12,13 @@ const VERIFY_PRINT_SCRIPT = path.join(ROOT, 'scripts', 'verify-print.mjs');
 const SRC_CORE_DIR = path.join(ROOT, 'src', 'core');
 const SRC_ADAPTERS_DIR = path.join(ROOT, 'src', 'adapters');
 const FIXTURES_DIR = path.join(ROOT, 'tests', 'fixtures');
-const CLI_DIR = path.join(ROOT, 'cli');
 const VIEWER_HTML = path.join(ROOT, 'viewer', 'index.html');
 const PKG_FILE = path.join(ROOT, 'package.json');
 const TEST_FILES = [
   path.join(ROOT, 'tests', 'chat.test.mjs'),
   path.join(ROOT, 'tests', 'adapters.test.mjs'),
   path.join(ROOT, 'tests', 'knowledge-export.test.mjs'),
-  path.join(ROOT, 'tests', 'vault-cli.test.mjs'),
+  path.join(ROOT, 'tests', 'vault-viewer.test.mjs'),
 ];
 
 function runStep(label, args) {
@@ -37,13 +36,10 @@ runStep(
 );
 
 const coreFiles = fs.readdirSync(SRC_CORE_DIR).filter((f) => f.endsWith('.js')).sort().map((f) => path.join(SRC_CORE_DIR, f));
-const cliFiles = fs.existsSync(CLI_DIR)
-  ? fs.readdirSync(CLI_DIR).filter((f) => f.endsWith('.mjs')).sort().map((f) => path.join(CLI_DIR, f))
-  : [];
 const adapterFiles = fs.readdirSync(SRC_ADAPTERS_DIR).filter((f) => f.endsWith('.js')).sort();
 const adapterPaths = adapterFiles.map((f) => path.join(SRC_ADAPTERS_DIR, f));
 
-const syntaxTargets = [BUILD_SCRIPT, VERIFY_PRINT_SCRIPT, DIST_USER_JS, ...coreFiles, ...adapterPaths, ...cliFiles];
+const syntaxTargets = [BUILD_SCRIPT, VERIFY_PRINT_SCRIPT, DIST_USER_JS, ...coreFiles, ...adapterPaths];
 console.log(`\n==> Syntax check (${syntaxTargets.length} files)`);
 for (const filePath of syntaxTargets) {
   const res = spawnSync(process.execPath, ['--check', filePath], { cwd: ROOT, encoding: 'utf8' });
@@ -248,14 +244,8 @@ if (failures.length) {
 }
 console.log('All static checks passed.');
 
-console.log('\n==> Zero-network checks on CLI & Vault Viewer');
+console.log('\n==> Zero-network checks on Vault Viewer');
 const localSearchFailures = [];
-for (const cliPath of cliFiles) {
-  const cliSrc = fs.readFileSync(cliPath, 'utf8');
-  if (/\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b|\bhttp\.request\b|\bhttps\.request\b|\bnode:https?\b/.test(cliSrc)) {
-    localSearchFailures.push(`${path.relative(ROOT, cliPath)}: banned network API found`);
-  }
-}
 if (!fs.existsSync(VIEWER_HTML)) {
   localSearchFailures.push('viewer/index.html is missing');
 } else {
@@ -271,6 +261,6 @@ if (localSearchFailures.length) {
   localSearchFailures.forEach((f) => console.error('FAIL:', f));
   process.exit(1);
 }
-console.log('All CLI & Vault Viewer zero-network checks passed.');
+console.log('All Vault Viewer zero-network checks passed.');
 
 runStep('Behavioral & adapter regression test suite (node --test)', ['--test', ...TEST_FILES]);

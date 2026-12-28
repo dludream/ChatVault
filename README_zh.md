@@ -17,9 +17,7 @@
   - **确定性命名与保护性合并**：按 `{YYYY-MM-DD}_{source}_{titleSlug}_{shortId}.md` 命名；写入 **Local Vault** 时若命中同 `conversation_id` 笔记，自动保留人工编辑的 `tags` 与自定义 YAML 属性。
   - **双通道 Obsidian 联动**：主通道通过 File System Access API 直写 **Local Vault**；次通道对 ≤ 12 KB 笔记走 `obsidian://new`，超过 12 KB 自动切换剪贴板写入与粘贴引导，防止静默截断。
 - **跨模型 Context Packet**：点击 **复制为上下文** 生成紧凑 XML（`<conversation>` / `<turn>`），自动剥离思考过程与 **Export Chrome**，完整保留代码块与 LaTeX 公式。
-- **双形态纯离线 Local Vault 检索**：
-  - **Vault Viewer**（[viewer/index.html](./viewer/index.html)）：单文件离线网页，支持 `showDirectoryPicker()`（与 `webkitdirectory` 降级）、英文词元 + CJK 2-gram 内存倒排索引、摘要高亮、多维筛选与内置演示数据。
-  - **Node CLI 与 `--mcp` 服务**（[cli/chat-vault.mjs](./cli/chat-vault.mjs)）：零依赖 ESM CLI（`search`、`stats`、`show`、`--json`）与 stdio JSON-RPC MCP 服务，提供 `search_conversations`、`get_conversation`、`list_vault_stats` 三个只读工具。
+- **纯离线 Vault Viewer 检索**（[viewer/index.html](./viewer/index.html)）：单文件离线网页，支持 `showDirectoryPicker()`（与 `webkitdirectory` 降级）、英文词元 + CJK 2-gram 内存倒排索引、多维筛选、摘要高亮与内置双语演示数据。
 - **三层站点扩展体系**：单站点声明式 **Site Adapter**（`src/adapters/*.js`）、未收录站点 `dumpDebug()` 代码骨架生成器，以及存储在 `GM_setValue` 中的运行时 **Custom Site Rule** JSON（详见 [ADR-0004](./docs/adr/0004-modular-site-adapters-and-zero-dep-build.md)）。
 
 ---
@@ -39,7 +37,6 @@ flowchart LR
   Userscript -->|"obsidian://new (<= 12 KB) 或剪贴板"| Obsidian["Obsidian"]
 
   Vault -->|"纯内存索引 (0 隐藏文件)"| Viewer["Vault Viewer (viewer/index.html)"]
-  Vault -->|"纯内存索引 (0 隐藏文件)"| CLI["Node CLI 与 --mcp (cli/chat-vault.mjs)"]
 ```
 
 ---
@@ -71,31 +68,6 @@ flowchart LR
 - 直接在浏览器打开 [viewer/index.html](./viewer/index.html)（或部署到 GitHub Pages）。
 - 默认加载 4 份中英双语演示对话；点击 **Open Local Vault** 选择本地导出目录，即可在内存中建立索引并检索，不在磁盘留下任何隐藏文件。
 
-### 3. 使用 Node CLI 与 MCP 服务（`Node >= 18`）
-```sh
-# 按关键词与元信息过滤检索（支持英文词元与中文 2-gram）
-node cli/chat-vault.mjs search 二分查找 --vault ~/Documents/ChatVault --source deepseek --json
-
-# 查看 Local Vault 统计
-node cli/chat-vault.mjs stats --vault ~/Documents/ChatVault
-
-# 按 conversation_id 或相对路径读取单篇笔记
-node cli/chat-vault.mjs show conv-ds-2 --vault ~/Documents/ChatVault
-```
-
-在 MCP 客户端配置中接入只读 stdio 服务：
-```json
-{
-  "mcpServers": {
-    "chat-vault": {
-      "command": "node",
-      "args": ["/path/to/ChatVault/cli/chat-vault.mjs", "--mcp", "--vault", "/path/to/your/vault"]
-    }
-  }
-}
-```
-暴露 3 个只读工具：`search_conversations`、`get_conversation`、`list_vault_stats`。
-
 ---
 
 ## 安全与本地优先红线
@@ -105,7 +77,7 @@ node cli/chat-vault.mjs show conv-ds-2 --vault ~/Documents/ChatVault
 - **零宿主存储写入**：禁止访问宿主 `localStorage` 与 `sessionStorage`。
 - **零路由劫持**：禁止修改 `history.pushState` / `history.replaceState`。
 - **零合成事件滥用**：禁止派发伪造 `scroll` 事件，禁止在 **Safe Mode** 下模拟点击宿主元素。
-- **零 Vault 污染**：**Vault Viewer** 与 `cli/chat-vault.mjs` 均以只读内存索引运行，不在 **Local Vault** 内生成任何隐藏索引文件。
+- **零 Vault 污染**：**Vault Viewer** 仅以只读内存索引运行，不在 **Local Vault** 内生成任何隐藏索引文件。
 
 ---
 

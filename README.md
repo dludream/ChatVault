@@ -17,9 +17,7 @@ English | [简体中文](./README_zh.md) · **License**: MIT · **Zero Dependenc
   - **Deterministic Naming & Protective Merge**: `{YYYY-MM-DD}_{source}_{titleSlug}_{shortId}.md` preserves user-edited `tags` and custom YAML properties when updating an existing note in your **Local Vault**
   - **Two-Channel Obsidian Integration**: Direct **Local Vault** write via File System Access API (primary) + 12 KB length-guarded `obsidian://new` URI with automatic clipboard fallback (secondary)
 - **Cross-Model Context Packet**: One-click **Copy as Context** generates a compact `<conversation>` / `<turn>` XML payload stripping reasoning blocks and **Export Chrome** while keeping code blocks and LaTeX intact.
-- **Dual-Form Offline Vault Search**:
-  - **Vault Viewer** ([viewer/index.html](./viewer/index.html)): Single-file offline web app with `showDirectoryPicker()` + `webkitdirectory` fallback, in-memory English-token & CJK 2-gram inverted index, snippet highlighting, and built-in demo conversations.
-  - **Node CLI & MCP Server** ([cli/chat-vault.mjs](./cli/chat-vault.mjs)): Zero-dependency CLI (`search`, `stats`, `show`, `--json`) and `--mcp` stdio JSON-RPC server exposing 3 read-only tools (`search_conversations`, `get_conversation`, `list_vault_stats`).
+- **Offline Vault Viewer** ([viewer/index.html](./viewer/index.html)): Single-file offline web app with `showDirectoryPicker()` + `webkitdirectory` fallback, in-memory English-token & CJK 2-gram inverted index, metadata filtering, snippet highlighting, and built-in demo conversations.
 - **Three-Tier Site Extensibility**: Modular one-file-per-site **Site Adapters** (`src/adapters/*.js`), `dumpDebug()` code skeleton generator on unlisted sites, and runtime **Custom Site Rule** JSON persisted locally via `GM_setValue` ([ADR-0004](./docs/adr/0004-modular-site-adapters-and-zero-dep-build.md)).
 
 ---
@@ -39,7 +37,6 @@ flowchart LR
   Userscript -->|"obsidian://new (<= 12 KB) or Clipboard"| Obsidian["Obsidian"]
 
   Vault -->|"Read-only Memory Index (0 hidden files)"| Viewer["Vault Viewer (viewer/index.html)"]
-  Vault -->|"Read-only Memory Index (0 hidden files)"| CLI["Node CLI & --mcp (cli/chat-vault.mjs)"]
 ```
 
 ---
@@ -71,31 +68,6 @@ flowchart LR
 - Open [viewer/index.html](./viewer/index.html) directly in a modern browser (or host it statically on GitHub Pages).
 - Explore the 4 built-in bilingual demo conversations immediately, or click **Open Local Vault** to index your local `.md` folder in memory without creating any hidden files.
 
-### 3. Search via Node CLI & MCP Server (`Node >= 18`)
-```sh
-# Search conversations with metadata filters
-node cli/chat-vault.mjs search "binary search" --vault ~/Documents/ChatVault --source deepseek --json
-
-# Print Local Vault statistics
-node cli/chat-vault.mjs stats --vault ~/Documents/ChatVault
-
-# Retrieve a single conversation by conversation_id or relative path
-node cli/chat-vault.mjs show conv-ds-2 --vault ~/Documents/ChatVault
-```
-
-Add ChatVault as a read-only MCP stdio server in your AI client:
-```json
-{
-  "mcpServers": {
-    "chat-vault": {
-      "command": "node",
-      "args": ["/path/to/ChatVault/cli/chat-vault.mjs", "--mcp", "--vault", "/path/to/your/vault"]
-    }
-  }
-}
-```
-Exposed read-only MCP tools: `search_conversations`, `get_conversation`, and `list_vault_stats`.
-
 ---
 
 ## Security & Local-First Guarantees
@@ -105,7 +77,7 @@ Verified automatically by [scripts/check.mjs](./scripts/check.mjs) on every comm
 - **Zero host storage**: Never reads or writes host `localStorage` or `sessionStorage`.
 - **Zero navigation patching**: Never monkey-patches `history.pushState` / `history.replaceState`.
 - **Zero synthetic scroll/click abuse**: Never dispatches synthetic `scroll` events, and never simulates clicks on host controls in **Safe Mode**.
-- **Zero vault pollution**: Neither **Vault Viewer** nor `cli/chat-vault.mjs` writes hidden index files inside your **Local Vault**.
+- **Zero vault pollution**: **Vault Viewer** runs a read-only in-memory index and never writes hidden index files inside your **Local Vault**.
 
 ---
 
