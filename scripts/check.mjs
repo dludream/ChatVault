@@ -8,6 +8,7 @@ import { CORE_ORDER } from './build.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_USER_JS = path.join(ROOT, 'dist', 'chat-vault.user.js');
 const BUILD_SCRIPT = path.join(ROOT, 'scripts', 'build.mjs');
+const VERIFY_PRINT_SCRIPT = path.join(ROOT, 'scripts', 'verify-print.mjs');
 const SRC_CORE_DIR = path.join(ROOT, 'src', 'core');
 const SRC_ADAPTERS_DIR = path.join(ROOT, 'src', 'adapters');
 const FIXTURES_DIR = path.join(ROOT, 'tests', 'fixtures');
@@ -42,7 +43,7 @@ const cliFiles = fs.existsSync(CLI_DIR)
 const adapterFiles = fs.readdirSync(SRC_ADAPTERS_DIR).filter((f) => f.endsWith('.js')).sort();
 const adapterPaths = adapterFiles.map((f) => path.join(SRC_ADAPTERS_DIR, f));
 
-const syntaxTargets = [BUILD_SCRIPT, DIST_USER_JS, ...coreFiles, ...adapterPaths, ...cliFiles];
+const syntaxTargets = [BUILD_SCRIPT, VERIFY_PRINT_SCRIPT, DIST_USER_JS, ...coreFiles, ...adapterPaths, ...cliFiles];
 console.log(`\n==> Syntax check (${syntaxTargets.length} files)`);
 for (const filePath of syntaxTargets) {
   const res = spawnSync(process.execPath, ['--check', filePath], { cwd: ROOT, encoding: 'utf8' });
@@ -139,8 +140,29 @@ for (const file of adapterFiles) {
   if (expectedId === 'chatgpt' && adapter?.safeMode !== true) {
     adapterFailures.push('src/adapters/chatgpt.js: must enable safeMode: true');
   }
-  if (adapter && typeof adapter.extraPrintCss === 'string' && /<script\b/i.test(adapter.extraPrintCss)) {
-    adapterFailures.push(`src/adapters/${file}: extraPrintCss must not contain <script`);
+  if (adapter && typeof adapter.extraPrintCss === 'string') {
+    const css = adapter.extraPrintCss;
+    if (/<script\b/i.test(css)) {
+      adapterFailures.push(`src/adapters/${file}: extraPrintCss must not contain <script`);
+    }
+    if (/@media\b/i.test(css)) {
+      adapterFailures.push(`src/adapters/${file}: extraPrintCss must not contain nested @media blocks (not supported by buildScopedPluginCss)`);
+    }
+    let braceDepth = 0;
+    let unbalanced = false;
+    for (let i = 0; i < css.length; i++) {
+      if (css[i] === '{') braceDepth++;
+      else if (css[i] === '}') {
+        braceDepth--;
+        if (braceDepth < 0) {
+          unbalanced = true;
+          break;
+        }
+      }
+    }
+    if (unbalanced || braceDepth !== 0) {
+      adapterFailures.push(`src/adapters/${file}: extraPrintCss has unbalanced curly braces`);
+    }
   }
   for (const { re, msg } of ADAPTER_REDLINES) {
     if (re.test(raw)) {

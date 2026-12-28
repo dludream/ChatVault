@@ -126,6 +126,7 @@ describe('Site Adapter contract, fixtures, diagnostic skeleton, and Custom Site 
       assert.equal(env.api.SITE_KEY, 'deepseek');
       assert.equal(env.api.SAFE_MODE, false);
       assert.equal(env.api.safeExtractConversationId(env.api.SITE.hooks, 'https://chat.deepseek.com/a/chat/s/ds-conv-42', host.doc), 'ds-conv-42');
+      assert.equal(env.api.SITE.hooks.findCopyButtons(host.doc).length, 1);
       const { turns } = env.api.readTurns();
       assert.equal(turns.length, 2);
       assert.equal(env.api.roleOf(turns[0].el), 'user');
@@ -575,5 +576,237 @@ describe('Site Adapter contract, fixtures, diagnostic skeleton, and Custom Site 
       'intranet-chat.internal'
     );
     assert.equal(resolved.id, 'intranet-chat');
+  });
+
+  it('prunes empty layout wrappers while preserving KaTeX internals and fixes ChatGPT/DeepSeek print CSS & tidyLayout', async () => {
+    // 1. pruneEmptyWrappers / cleanClone
+    {
+      const host = loadHtmlFixtureIntoMockDOM(path.join(FIXTURES_DIR, 'chatgpt-virtualized.html'));
+      const env = runUserscriptInSandbox({
+        hostname: 'chatgpt.com',
+        href: 'https://chatgpt.com/c/test-prune',
+        hostDoc: host.doc,
+        openImpl: () => null,
+        gmOpenImpl: () => {},
+      });
+
+      const turn = host.doc.querySelector('[data-turn-key]');
+      const spacer = host.doc.createElement('div');
+      spacer.className = 'user-actions-spacer';
+      const innerSpacer = host.doc.createElement('div');
+      const copyBtn = host.doc.createElement('button');
+      copyBtn.setAttribute('aria-label', '复制消息');
+      innerSpacer.appendChild(copyBtn);
+      spacer.appendChild(innerSpacer);
+      turn.appendChild(spacer);
+
+      const katex = host.doc.createElement('span');
+      katex.className = 'katex-display';
+      const katexInner = host.doc.createElement('span');
+      katexInner.className = 'katex';
+      const fracLine = host.doc.createElement('span');
+      fracLine.className = 'frac-line';
+      const strut = host.doc.createElement('span');
+      strut.className = 'strut';
+      katexInner.append(fracLine, strut);
+      katex.appendChild(katexInner);
+      turn.querySelector('[data-markdown-text-style]').appendChild(katex);
+
+      const clone = turn.cloneNode(true);
+      env.api.cleanClone(clone);
+      assert.equal(typeof env.api.pruneEmptyWrappers, 'function');
+      assert.equal(clone.querySelector('.user-actions-spacer'), null);
+      assert.ok(clone.querySelector('.katex .frac-line'));
+      assert.ok(clone.querySelector('.katex .strut'));
+      assert.ok(clone.querySelector('table'));
+    }
+
+    // 2. ChatGPT print CSS (Detached Print Tab & Tier 2 Blob)
+    {
+      const host = loadHtmlFixtureIntoMockDOM(path.join(FIXTURES_DIR, 'chatgpt-virtualized.html'));
+      const openedUrls = [];
+      const env = runUserscriptInSandbox({
+        hostname: 'chatgpt.com',
+        href: 'https://chatgpt.com/c/test-css',
+        hostDoc: host.doc,
+        openImpl: () => null,
+        gmOpenImpl: (url) => openedUrls.push(url),
+      });
+
+      const detachedCss = env.api.buildDetachedPreviewCss('sans-serif', 'standard');
+      const printStart = detachedCss.indexOf('@media print{');
+      assert.ok(printStart >= 0);
+      const printSection = detachedCss.slice(printStart);
+      assert.ok(printSection.includes('border:0!important'));
+      assert.ok(printSection.includes('.ai-export-msg:last-child{margin-bottom:0!important}'));
+
+      const contentCss = env.api.buildPrintContentCss('standard');
+      assert.ok(contentCss.includes('[data-ai-role="user"]'));
+      assert.ok(contentCss.includes('width: 100% !important') || contentCss.includes('width:100%!important'));
+      assert.ok(contentCss.includes('margin-left: 0 !important') || contentCss.includes('margin-left:0!important'));
+      assert.ok(contentCss.includes('border-left: 0 !important') || contentCss.includes('border-left:0!important'));
+      assert.ok(contentCss.includes('min-height: 0 !important') || contentCss.includes('min-height:0!important'));
+
+      // Verify top-level comma splitting inside buildScopedPluginCss preserves :not(a, b)
+      const origExtraCss = env.api.SITE.extraPrintCss;
+      try {
+        env.api.SITE.extraPrintCss = 'div:not(.a, .b), span[data-x="1,2"] { color: red; }';
+        const scoped = env.api.buildScopedPluginCss();
+        assert.ok(scoped.includes('#ai-pdf-print-root[data-ai-site="chatgpt"] div:not(.a, .b)'));
+        assert.ok(scoped.includes('#ai-pdf-print-root[data-ai-site="chatgpt"] span[data-x="1,2"]'));
+      } finally {
+        env.api.SITE.extraPrintCss = origExtraCss;
+      }
+
+      // Verify MockElement.outerHTML preserves raw CSS combinators (>) inside <style>
+      const rawStyle = host.doc.createElement('style');
+      rawStyle.textContent = 'div > p { color: red; }';
+      assert.equal(rawStyle.outerHTML, '<style>div > p { color: red; }</style>');
+
+      const p = env.findMenu(/当前可见|Visible/i).fn();
+      await new Promise((r) => setTimeout(r, 80));
+      host.doc._shadowsCreated[0].sr.querySelector('[data-ai-primary-action="1"]').click();
+      await p;
+      assert.equal(openedUrls.length, 1);
+      const blobHtml = env.blobUrls.get(openedUrls[0]);
+      assert.ok(blobHtml.includes('border:0!important'));
+      assert.ok(blobHtml.includes('.ai-export-msg:last-child{margin-bottom:0!important}'));
+    }
+
+    // 3. DeepSeek print CSS & tidyLayout
+    {
+      const host = loadHtmlFixtureIntoMockDOM(path.join(FIXTURES_DIR, 'deepseek.html'));
+      const env = runUserscriptInSandbox({
+        hostname: 'chat.deepseek.com',
+        href: 'https://chat.deepseek.com/a/chat/s/ds-conv-42',
+        hostDoc: host.doc,
+        openImpl: () => null,
+        gmOpenImpl: () => {},
+      });
+
+      const iframeCss = env.api.buildIframePrintCss('sans-serif', 'standard');
+      assert.ok(iframeCss.includes('[data-virtual-list-item-key]'));
+      assert.ok(iframeCss.includes('[data-virtual-list-item-key]:last-child'));
+      assert.ok(iframeCss.includes('position:relative!important'));
+      assert.ok(iframeCss.includes('border:0!important'));
+      assert.ok(iframeCss.includes('break-after:auto!important'));
+
+      // Verify DeepSeek new .ds-flex wrapped .ds-button[role="button"] action bar detection
+      const newAsst = host.doc.querySelector('[data-virtual-list-item-key="1"]');
+      const flexBar = host.doc.createElement('div');
+      flexBar.className = 'ds-flex _0a3d93b';
+      for (let idx = 0; idx < 4; idx++) {
+        const wrap = host.doc.createElement('div');
+        const btn = host.doc.createElement('div');
+        btn.className = 'ds-button ds-button--iconLabel';
+        btn.setAttribute('role', 'button');
+        btn.appendChild(host.doc.createElement('svg'));
+        wrap.appendChild(btn);
+        flexBar.appendChild(wrap);
+      }
+      newAsst.appendChild(flexBar);
+      const foundCopies = env.api.SITE.hooks.findCopyButtons(flexBar);
+      assert.equal(foundCopies.length, 1);
+
+      // Build a realistic root with virtual-list bloat, inline vh min-height, fixed/sticky, forced breakAfter, empty absolute overlay, and citation pill tail
+      const root = host.doc.createElement('div');
+      root.id = 'ai-pdf-print-root';
+      const turn = host.doc.createElement('div');
+      turn.setAttribute('data-virtual-list-item-key', '1');
+      turn.style.cssText = 'min-height: calc(100vh - 140px); height: 900px; padding-bottom: 140px; margin-bottom: 80px; position: sticky; break-after: page;';
+      const absGhost = host.doc.createElement('div');
+      absGhost.className = '_9ecc93a';
+      const md = host.doc.createElement('div');
+      md.className = 'ds-markdown';
+      md.textContent = '回答正文';
+      const katex = host.doc.createElement('span');
+      katex.className = 'katex-display';
+      katex.style.cssText = 'padding-bottom: 80px;';
+      md.appendChild(katex);
+      const citePill = host.doc.createElement('div');
+      citePill.className = 'ds-citation-pill';
+      citePill.textContent = '22 个网页';
+      citePill.style.cssText = 'padding-bottom: 8px; border: 1px solid #d1d5db; background: #f8fafc;';
+      turn.append(absGhost, md, citePill);
+      root.appendChild(turn);
+
+      const mockWin = {
+        getComputedStyle(el) {
+          if (el === absGhost) {
+            return {
+              overflowY: 'visible',
+              overflowX: 'visible',
+              position: 'absolute',
+              breakAfter: 'auto',
+              pageBreakAfter: 'auto',
+              minHeight: '0px',
+              paddingBottom: '0px',
+              marginBottom: '0px',
+              transform: 'none',
+              backgroundColor: 'rgba(0, 0, 0, 0)',
+              borderBottomWidth: '0px',
+            };
+          }
+          if (el === turn) {
+            return {
+              overflowY: 'visible',
+              overflowX: 'visible',
+              position: 'sticky',
+              breakAfter: 'page',
+              pageBreakAfter: 'always',
+              minHeight: '700px',
+              paddingBottom: '140px',
+              marginBottom: '80px',
+              transform: 'translateY(100px)',
+              backgroundColor: 'rgba(0, 0, 0, 0)',
+              borderBottomWidth: '0px',
+            };
+          }
+          if (el === citePill) {
+            return {
+              overflowY: 'visible',
+              overflowX: 'visible',
+              position: 'static',
+              breakAfter: 'auto',
+              pageBreakAfter: 'auto',
+              minHeight: '0px',
+              paddingBottom: '8px',
+              marginBottom: '16px',
+              transform: 'none',
+              backgroundColor: 'rgb(248, 250, 252)',
+              borderBottomWidth: '1px',
+            };
+          }
+          return {
+            overflowY: 'visible',
+            overflowX: 'visible',
+            position: 'static',
+            breakAfter: 'auto',
+            pageBreakAfter: 'auto',
+            minHeight: '0px',
+            paddingBottom: '0px',
+            marginBottom: '0px',
+            transform: 'none',
+            backgroundColor: 'rgba(0, 0, 0, 0)',
+            borderBottomWidth: '0px',
+          };
+        },
+      };
+
+      env.api.tidyLayout(root, mockWin);
+      assert.equal(absGhost.style.getPropertyValue('display'), 'none');
+      assert.equal(turn.style.getPropertyValue('position'), 'static');
+      assert.equal(turn.style.getPropertyValue('break-after'), 'auto');
+      assert.equal(turn.style.getPropertyValue('min-height'), '0');
+      assert.equal(turn.style.getPropertyValue('height'), 'auto');
+      assert.equal(turn.style.getPropertyValue('padding-bottom'), '0');
+      assert.equal(turn.style.getPropertyValue('margin-bottom'), '0');
+      assert.equal(turn.style.getPropertyValue('transform'), 'none');
+      // Tail bordered/backgrounded element keeps its padding-bottom while clearing margin-bottom
+      assert.equal(citePill.style.getPropertyValue('margin-bottom'), '0');
+      assert.equal(citePill.style.getPropertyValue('padding-bottom'), '8px');
+      // KaTeX internals are untouched by tidyLayout
+      assert.equal(katex.style.getPropertyValue('padding-bottom'), '80px');
+    }
   });
 });

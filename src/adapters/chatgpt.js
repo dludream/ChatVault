@@ -25,15 +25,94 @@ const adapter = {
   minRowButtons: 3,
   skipUserButton: true,
   extraPrintCss: `
-    [data-user-message-bubble] [class*="bg-"],
-    [data-message-author-role="user"] [class*="bg-"],
-    .group\\/user-message [class*="bg-"],
-    [data-ai-role="user"] [class*="bg-"] {
-      background-color: #eff6ff !important;
+    [data-turn-key],
+    [data-testid^="conversation-turn"],
+    [data-turn-id],
+    [data-virtualized-turn],
+    [data-virtualized-turn-content],
+    [data-content-search-unit-key],
+    [data-chatgpt-search-unit-key],
+    [data-transcript-key],
+    [data-message-author-role],
+    [data-response-body],
+    [data-dil-response],
+    .group\\/user-message {
+      display: block !important;
+      position: static !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 0 !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      transform: none !important;
+    }
+    [class*="min-h-"]:not(pre):not(code):not(img):not(svg):not(.katex) {
+      min-height: 0 !important;
+    }
+    div[class*="border-l"]:not([data-ai-role="user"]),
+    div[class*="border-s"]:not([data-ai-role="user"]),
+    section[class*="border-l"],
+    article[class*="border-l"] {
+      border-left: 0 !important;
+      border-inline-start: 0 !important;
+    }
+    [data-turn-key] > div,
+    [data-testid^="conversation-turn"] > div,
+    [data-content-search-unit-key] > div,
+    [data-chatgpt-search-unit-key] > div,
+    [data-message-author-role] > div {
+      min-height: 0 !important;
+      height: auto !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-left: 0 !important;
+      border-inline-start: 0 !important;
+    }
+    [data-turn-key] div[class*="pb-"]:not([data-ai-role="user"]),
+    [data-turn-key] div[class*="py-"]:not([data-ai-role="user"]),
+    [data-testid^="conversation-turn"] div[class*="pb-"]:not([data-ai-role="user"]),
+    [data-testid^="conversation-turn"] div[class*="py-"]:not([data-ai-role="user"]) {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    [data-ai-role="user"],
+    [data-ai-role="user"] > div {
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      align-self: stretch !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      max-width: 100% !important;
+      text-align: left !important;
+    }
+    [data-ai-role="user"] {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      background-color: #f0f6ff !important;
       color: #0f172a !important;
+      border: 0 !important;
       border-left: 3px solid #3b82f6 !important;
-      border-radius: 8px !important;
-      padding: 10px 14px !important;
+      border-radius: 6px !important;
+      padding: 9px 14px !important;
+      margin: 0 !important;
+    }
+    [data-ai-role="user"] [data-user-message-bubble],
+    [data-ai-role="user"] div[class*="bg-"],
+    [data-ai-role="user"] div[class*="rounded-"] {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: auto !important;
+      max-width: 100% !important;
     }
     [data-virtualized-turn-content] {
       content-visibility: visible !important;

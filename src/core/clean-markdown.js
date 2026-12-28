@@ -35,6 +35,24 @@ export function isUiButton(b) {
   return /^(copy|复制|複製|コピー|edit|编辑|regenerate|重试|朗读)/i.test(text) || COPY_RE.test(b.getAttribute('aria-label') || '');
 }
 
+export function pruneEmptyWrappers(rootEl) {
+  if (!rootEl || typeof rootEl.querySelectorAll !== 'function') return;
+  const candidates = [...rootEl.querySelectorAll('div, section, article, footer, header, aside, nav, p')];
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    const node = candidates[i];
+    if (!node || node === rootEl) continue;
+    if (typeof node.closest === 'function' && node.closest('.katex, .katex-display, math, svg, pre, code')) continue;
+    if (node.matches('[data-ai-role], [data-ai-artifact], [data-ai-file-chip], [data-ai-thinking], [role="separator"]')) continue;
+    if ((SITE.unitSel && node.matches(SITE.unitSel)) || (SITE.guardSel && node.matches(SITE.guardSel))) continue;
+    if (/background-image\s*:/i.test(node.getAttribute('style') || '')) continue;
+    if ((node.textContent || '').trim().length > 0) continue;
+    if (node.querySelector('img, svg, canvas, video, audio, iframe, hr, br, table, math, input, textarea, [data-ai-role], [data-ai-artifact], [data-ai-file-chip], [data-ai-thinking]')) {
+      continue;
+    }
+    node.remove();
+  }
+}
+
 export function cleanClone(el) {
   const canRemove = (node) => {
     if (!node || node === el) return false;
@@ -74,6 +92,7 @@ export function cleanClone(el) {
   });
   el.querySelectorAll('textarea, form, script, [role="tooltip"]').forEach(safeRemove);
   callHook(HOOKS, 'cleanExtra', undefined, el);
+  pruneEmptyWrappers(el);
   el.querySelectorAll('img').forEach((img) => {
     img.loading = 'eager';
     img.decoding = 'sync';

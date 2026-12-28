@@ -12,6 +12,33 @@ const adapter = {
   minRowButtons: 4,
   skipUserButton: true,
   extraPrintCss: `
+    [data-virtual-list-item-key],
+    [data-virtual-list-item-key] > div {
+      position: relative !important;
+      transform: none !important;
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: none !important;
+      break-after: auto !important;
+      page-break-after: auto !important;
+    }
+    [data-virtual-list-item-key]::before,
+    [data-virtual-list-item-key]::after,
+    .ds-message::before,
+    .ds-message::after {
+      display: none !important;
+      content: none !important;
+    }
+    [data-virtual-list-item-key] {
+      margin: 0 0 12px !important;
+      padding: 0 !important;
+    }
+    [data-virtual-list-item-key]:last-child,
+    [data-virtual-list-item-key]:last-child > div:last-child {
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+      min-height: 0 !important;
+    }
     .fbb737a4, [data-ai-role="user"] > div:first-child {
       background-color: #eff6ff !important;
       color: #0f172a !important;
@@ -28,7 +55,15 @@ const adapter = {
         if (!b.querySelector('svg')) return false;
         if ((b.textContent || '').trim()) return false;
         const parent = b.parentElement;
-        return parent && parent.firstElementChild === b && parent.querySelectorAll('[role="button"], .ds-icon-button').length >= 3;
+        if (parent && parent.firstElementChild === b && parent.querySelectorAll('[role="button"], .ds-icon-button').length >= 3) {
+          return true;
+        }
+        const row = b.closest('.ds-flex');
+        if (!row || row.closest('pre, code, .md-code-block')) return false;
+        const rowBtns = [...row.querySelectorAll('.ds-button[role="button"], .ds-icon-button')].filter(
+          (btn) => !btn.closest('pre, code, .md-code-block') && !!btn.querySelector('svg') && !(btn.textContent || '').trim()
+        );
+        return rowBtns.length >= 3 && rowBtns[0] === b;
       });
     },
     isCodeCopyButton(btn) {

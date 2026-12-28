@@ -198,7 +198,16 @@ export function createMockDOM(title = 'ChatGPT - Test') {
       super(1, ownerDoc);
       this.tagName = tagName.toUpperCase();
       this.attrs = new Map();
-      this.style = { cssText: '', _map: new Map(), setProperty(k, v) { this._map.set(k, v); } };
+      this.style = {
+        cssText: '',
+        _map: new Map(),
+        setProperty(k, v) { this._map.set(k, String(v)); },
+        getPropertyValue(k) {
+          if (this._map.has(k)) return this._map.get(k);
+          const m = String(this.cssText || '').match(new RegExp(`(?:^|;)\\s*${k}\\s*:\\s*([^;!]+)`, 'i'));
+          return m ? m[1].trim() : '';
+        },
+      };
       this.listeners = new Map();
       this._scrollTop = 0;
       this._clientHeight = 0;
@@ -245,6 +254,7 @@ export function createMockDOM(title = 'ChatGPT - Test') {
     get textContent() { return this.childNodes.map((c) => c.textContent || '').join(''); }
     get firstChild() { return this.childNodes[0] || null; }
     get firstElementChild() { return this.children[0] || null; }
+    get lastElementChild() { const ch = this.children; return ch[ch.length - 1] || null; }
     get attributes() { return [...this.attrs.entries()].map(([name, value]) => ({ name, value })); }
     get textContent() { return this.childNodes.map((c) => c.textContent || '').join(''); }
     set textContent(v) {
@@ -254,7 +264,10 @@ export function createMockDOM(title = 'ChatGPT - Test') {
     get outerHTML() {
       const tag = this.tagName.toLowerCase();
       const attrStr = [...this.attrs.entries()].map(([k, v]) => ` ${k}="${escapeHtmlBasic(v)}"`).join('');
-      const inner = this.childNodes.map((c) => c.outerHTML).join('');
+      const isRawText = tag === 'style' || tag === 'script';
+      const inner = this.childNodes
+        .map((c) => (isRawText && c.nodeType === 3 ? c.nodeValue : c.outerHTML))
+        .join('');
       return `<${tag}${attrStr}>${inner}</${tag}>`;
     }
     setAttribute(k, v) { this.attrs.set(k, String(v)); }
@@ -645,9 +658,10 @@ export function runUserscriptInSandbox({
     parseFrontmatter, mergeProtectiveFrontmatter, saveNoteToLocalVault, openInObsidianWithGuard,
     detectCollapsedThinking, buildMarkdown, assembleDetachedMarkdown, collectExportMetadata,
     buildContextPacketFromStore, buildRoot,
+    buildPrintContentCss, buildIframePrintCss, buildDetachedPreviewCss, buildScopedPluginCss, tidyLayout, openPureCssBlobTab,
     dumpDebug, generateAdapterSkeleton, collectDiagnosticsReport,
     isPanelOpen, closeActivePanel,
-    readTurns, unitsOf, roleOf, cleanClone, domToMarkdown,
+    readTurns, unitsOf, roleOf, cleanClone, pruneEmptyWrappers, domToMarkdown,
     classifyCopyButton, injectButtons, isUserButton,
     collect, collectSingleTurn, listEntries, prepareMarkdownExport,
     safeExtractConversationId, safeExtractModel, safeExtractTitle, safeExtractThinking,

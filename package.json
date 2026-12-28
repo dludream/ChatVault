@@ -19,7 +19,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:check": "node scripts/build.mjs --check",
-    "test": "node scripts/check.mjs"
+    "test": "node scripts/check.mjs",
+    "test:print": "node scripts/verify-print.mjs"
   },
   "engines": {
     "node": ">=18.0.0"
