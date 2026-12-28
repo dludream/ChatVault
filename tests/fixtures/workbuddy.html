@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>WorkBuddy</title>
+</head>
+<body>
+  <div class="layout-window-frame">
+    <aside class="conversation-sidebar">
+      <div class="cb-agent-card" role="button" data-selected="true" data-conversation-id="2123609088559280128">
+        <div>架构评审与产物交付</div>
+        <div>最近会话</div>
+      </div>
+    </aside>
+
+    <header class="layout-window-frame__titlebar">
+      <div class="titlebar-row workbuddy-topbar">
+        <div class="workbuddy-topbar-title workbuddy-topbar-title--session">架构评审与产物交付</div>
+        <button type="button" aria-label="对话内搜索">搜索</button>
+        <button type="button" aria-label="打开右侧面板">面板</button>
+      </div>
+    </header>
+
+    <div class="layout-window-frame__main">
+      <div class="conversation-shell" data-testid="conversation-shell">
+        <div class="conversation-shell__main">
+          <div class="cr-theme conversation-timeline">
+            <div class="cr-message-list-viewport">
+              <div class="cr-message-list__content">
+                <div class="cr-message-list cr-message-list--virtual-anchored">
+                  <div class="cr-document">
+                    <div class="cr-document__virtual-spacer" style="height: 2400px;">
+                      <div class="cr-document__virtual-flow" style="padding-bottom: 36px;">
+
+                        <div class="cr-document__virtual-item" data-index="0">
+                          <div class="cr-frame cr-frame--right" data-cr-frame="true" data-cr-frame-id="wb-u-1" data-status="complete">
+                            <div class="cr-frame__content">
+                              <div class="cr-self-message" data-user-message-id="wb-u-1">
+                                <div class="cr-self-message__content">
+                                  <div class="cr-self-bubble">
+                                    <div class="cr-user-content">
+                                      <div data-slate-editor="true" data-slate-node="value" contenteditable="false">
+                                        <p data-slate-node="element">
+                                          <span data-slate-node="element" data-slate-inline="true" data-slate-void="true" contenteditable="false" data-phrase-type="@">
+                                            <span class="phrase-content-wrapper">
+                                              <span data-content-block-type="resource_link" data-content-block-meta-type="file" data-chip-tooltip="设计草案.pdf">
+                                                <span><svg width="14" height="14"></svg></span>
+                                                <span>设计草案.pdf</span>
+                                              </span>
+                                            </span>
+                                          </span>
+                                          <span data-slate-node="text"><span data-slate-leaf="true"><span data-slate-string="true">请分析服务拆分风险并输出交付物清单。</span></span></span>
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="cr-toolbar" data-message-id="wb-u-1" role="toolbar">
+                                <span class="cr-toolbar__time">10:01</span>
+                                <span>
+                                  <button type="button" class="cr-icon-button" aria-label="复制" data-action="copy">
+                                    <svg width="16" height="16"></svg>
+                                  </button>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="cr-document__virtual-item" data-index="1">
+                          <div class="cr-frame cr-frame--left" data-cr-frame="true" data-cr-frame-id="wb-a-1" data-status="complete">
+                            <div class="cr-frame__content">
+                              <div class="cr-agent" data-message-id="wb-a-1" data-user-message-id="wb-u-1">
+                                <div class="cr-agent__header">
+                                  <span class="cr-agent__logo"><svg width="24" height="24"></svg></span>
+                                  <span class="cr-agent__name">WorkBuddy</span>
+                                </div>
+                                <div class="cr-agent__body-row">
+                                  <div class="cr-agent__body">
+                                    <div class="cr-agent__content" data-assistant-content="true" data-assistant-copy-root="">
+                                      <section class="cr-collapse cr-collapse--collapsed cr-collapse--completed cr-process-row">
+                                        <header class="cr-collapse-header cr-collapse__header">
+                                          <span class="cr-collapse__title">已完成 18s</span>
+                                          <span class="cr-collapse__icon" aria-hidden="true"><svg width="12" height="12"></svg></span>
+                                        </header>
+                                        <div class="cr-collapse__content" aria-hidden="true">
+                                          <div class="cr-collapse__content-inner">
+                                            <div class="cr-reasoning cr-process-row">
+                                              <p>折叠态内部推理占位</p>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </section>
+
+                                      <div class="cr-text-block cr-text-block--spaced-top">
+                                        <div class="cr-markdown" data-answer-request-id="req-1" data-markdown-content="true" data-markdown-layout="block">
+                                          <p>以下是核心风险评估与验证命令：</p>
+                                          <div class="cr-table-block">
+                                            <div class="cr-table-block__scroller">
+                                              <div class="cr-table-block__inner">
+                                                <table data-id="table-1">
+                                                  <thead><tr><th>风险项</th><th>缓解策略</th></tr></thead>
+                                                  <tbody><tr><td>分布式事务</td><td><code>Outbox 本地消息表</code></td></tr></tbody>
+                                                </table>
+                                              </div>
+                                            </div>
+                                          </div>
+                                          <div class="cr-code-like-box">
+                                            <div class="cr-code-like-box__header">
+                                              <span class="cr-code-block__language">sh</span>
+                                              <span class="cr-code-block__copy-tooltip">
+                                                <button type="button" class="cr-code-block__copy-button" aria-label="复制"><svg width="16" height="16"></svg></button>
+                                              </span>
+                                            </div>
+                                            <div class="cr-code-like-box__content">
+                                              <pre class="cr-code-block__pre"><code class="cr-code-block__highlighted language-sh">npm run verify:split</code></pre>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div class="conversation-finished-footer" data-testid="conversation-finished-footer">
+                                      <div class="artifact-slot-panel" data-chat-search-skip="true">
+                                        <div class="artifact-slot-panel__grid artifact-slot-panel__grid--single">
+                                          <div class="artifact-slot-panel__card" data-dir="/out/arch.epub" data-share="agent:///out/arch.epub" data-ext="epub" data-task-id="2123609088559280128" data-task-name="架构评审与产物交付">
+                                            <button type="button" class="artifact-slot-panel__card-main" aria-label="架构方案.epub"></button>
+                                            <span class="artifact-slot-panel__card-icon"><svg width="28" height="28"></svg></span>
+                                            <span class="artifact-slot-panel__card-text">
+                                              <span class="artifact-slot-panel__card-title">架构方案.epub</span>
+                                              <span class="artifact-slot-panel__card-subtitle">EPUB · 1.2 MB</span>
+                                            </span>
+                                          </div>
+                                        </div>
+                                        <div class="artifact-slot-panel__actions">
+                                          <button type="button" class="artifact-slot-panel__action-btn">查看所有产物 (1)</button>
+                                        </div>
+                                      </div>
+                                      <div class="conversation-finished-footer__feedback">
+                                        <button type="button" aria-label="复制"><svg width="16" height="16"></svg></button>
+                                        <div>
+                                          <button type="button" aria-label="点赞"><svg width="15" height="14"></svg></button>
+                                          <button type="button" aria-label="点踩"><svg width="16" height="16"></svg></button>
+                                        </div>
+                                        <button type="button" aria-label="更多操作"><svg width="16" height="16"></svg></button>
+                                        <span class="cb-credit-usage-text">
+                                          <span>共消耗 12 积分</span>
+                                          <span class="cb-credit-usage-text__model"><span class="cb-credit-usage-text__model-name">GLM-5.3-Flash</span></span>
+                                        </span>
+                                        <span class="cb-message-time-tip">10:02</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="cr-document__virtual-item" data-index="2">
+                          <div class="cr-frame cr-frame--right" data-cr-frame="true" data-cr-frame-id="wb-u-2" data-status="complete">
+                            <div class="cr-frame__content">
+                              <div class="cr-self-message" data-user-message-id="wb-u-2">
+                                <div class="cr-self-message__content">
+                                  <div class="cr-self-bubble">
+                                    <div class="cr-user-content">
+                                      <div data-slate-editor="true" data-slate-node="value" contenteditable="false">
+                                        <p data-slate-node="element">给出最终灰度上线检查项。</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="cr-document__virtual-item" data-index="3">
+                          <div class="cr-frame cr-frame--left" data-cr-frame="true" data-cr-frame-id="wb-a-2" data-status="complete">
+                            <div class="cr-frame__content">
+                              <div class="cr-agent" data-message-id="wb-a-2" data-user-message-id="wb-u-2">
+                                <div class="cr-agent__header">
+                                  <span class="cr-agent__logo"><svg width="24" height="24"></svg></span>
+                                  <span class="cr-agent__name">WorkBuddy</span>
+                                </div>
+                                <div class="cr-agent__body-row">
+                                  <div class="cr-agent__body">
+                                    <div class="cr-agent__content" data-assistant-content="true" data-assistant-copy-root="">
+                                      <section class="cr-collapse cr-collapse--completed cr-process-row">
+                                        <header class="cr-collapse-header cr-collapse__header">
+                                          <span class="cr-collapse__title">已完成 24s</span>
+                                          <span class="cr-collapse__icon" aria-hidden="true"><svg width="12" height="12"></svg></span>
+                                        </header>
+                                        <div class="cr-collapse__content" aria-hidden="false">
+                                          <div class="cr-collapse__content-inner cr-collapse__content-inner--completed">
+                                            <div class="cr-reasoning cr-process-row">
+                                              <section class="cr-collapse">
+                                                <header class="cr-collapse-header cr-collapse__header"><span class="cr-collapse__title">深度思考</span></header>
+                                                <div class="cr-collapse__content" aria-hidden="false">
+                                                  <div class="cr-collapse__content-inner">
+                                                    <div class="cr-text-block"><div class="cr-markdown"><p>需要先核对双写开关与监控指标基线。</p></div></div>
+                                                  </div>
+                                                </div>
+                                              </section>
+                                            </div>
+                                            <section class="cr-collapse cr-collapse--compact-process cr-process-row">
+                                              <header class="cr-collapse-header cr-collapse__header">
+                                                <span class="cr-collapse__title">检查配置</span>
+                                              </header>
+                                              <div class="cr-collapse__content" aria-hidden="false">
+                                                <div class="cr-collapse__content-inner">
+                                                  <div class="cr-tool-call__slot" data-tool-name="Bash" data-tool-status="executed" data-tool-view="execute_command" data-tool-call-id="call_1">
+                                                    <div class="cr-tool-exp">
+                                                      <div class="cr-tool-head cr-tool-head--collapsible">
+                                                        <div class="cr-tool-head__main" role="button" tabindex="0" aria-expanded="false">
+                                                          <span>cat canary-checklist.yaml</span>
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </section>
+                                          </div>
+                                        </div>
+                                      </section>
+
+                                      <div class="cr-text-block cr-text-block--spaced-top">
+                                        <div class="cr-markdown" data-answer-request-id="req-2" data-markdown-content="true" data-markdown-layout="block">
+                                          <p>灰度阶段请依次核验双写一致率、错误率阈值与秒级回滚开关。</p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div class="conversation-finished-footer" data-testid="conversation-finished-footer">
+                                      <div class="conversation-finished-footer__feedback">
+                                        <button type="button" aria-label="复制"><svg width="16" height="16"></svg></button>
+                                        <div>
+                                          <button type="button" aria-label="点赞"><svg width="15" height="14"></svg></button>
+                                          <button type="button" aria-label="点踩"><svg width="16" height="16"></svg></button>
+                                        </div>
+                                        <button type="button" aria-label="更多操作"><svg width="16" height="16"></svg></button>
+                                        <span class="cb-credit-usage-text">
+                                          <span>本次任务共消耗 128.45 积分用于多步骤推理与命令执行</span>
+                                          <span class="cb-credit-usage-text__model"><span class="cb-credit-usage-text__model-name">claude-sonnet-4-5-20250929-thinking</span></span>
+                                        </span>
+                                        <span class="cb-message-time-tip">2026-12-28 10:04:12</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cr-theme cr-input-box conversation-input__box">
+            <button type="button" class="cr-model-selector__trigger" aria-label="Select model: GLM-5.3-Flash">GLM-5.3-Flash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

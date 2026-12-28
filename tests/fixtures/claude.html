@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SQL Window Functions - Claude</title>
+</head>
+<body>
+  <main>
+    <div data-testid="model-selector-dropdown">Claude 3.7 Sonnet</div>
+    <div data-test-render-count="1">
+      <div data-testid="user-message">Show a running total query with PostgreSQL window functions.</div>
+    </div>
+    <div data-test-render-count="2">
+      <div class="font-claude-message">
+        <p>Use <code>SUM(...) OVER (ORDER BY ...)</code> to compute a running total:</p>
+        <pre><code class="language-sql">SELECT id, amount, SUM(amount) OVER (ORDER BY created_at) AS running_total
+FROM orders;</code></pre>
+      </div>
+      <div class="claude-actions">
+        <button type="button" data-testid="action-bar-copy" aria-label="Copy">Copy</button>
+        <button type="button" aria-label="Retry">Retry</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

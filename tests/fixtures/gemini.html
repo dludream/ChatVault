@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TypeScript Generics Guide - Gemini</title>
+</head>
+<body>
+  <chat-window-content>
+    <infinite-scroller class="chat-history">
+      <div class="conversation-container" id="conv-turn-1">
+        <user-query id="user-query-1">
+          <div class="user-query-container">How do conditional types distribute over unions?</div>
+        </user-query>
+        <model-response id="model-response-1">
+          <model-thoughts>Recall naked type parameter rule.</model-thoughts>
+          <message-content>
+            <p>When <code>T</code> is a naked type parameter in <code>T extends U ? X : Y</code>, TypeScript distributes over union members.</p>
+          </message-content>
+          <message-actions>
+            <copy-button><button type="button" aria-label="Copy response">Copy</button></copy-button>
+            <thumb-up-button><button type="button" aria-label="Good response">Good</button></thumb-up-button>
+          </message-actions>
+        </model-response>
+      </div>
+    </infinite-scroller>
+  </chat-window-content>
+</body>
+</html>

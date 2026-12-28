@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>DeepSeek - 二分查找边界问题</title>
+</head>
+<body>
+  <main>
+    <div class="ds-virtual-list">
+      <div class="ds-virtual-list-items">
+        <div data-virtual-list-item-key="0">
+          <div class="fbb737a4" data-role="user">二分查找左闭右开区间的终止条件是什么？</div>
+        </div>
+        <div data-virtual-list-item-key="1">
+          <div class="ds-think-content">先比较区间长度与循环不变量。</div>
+          <div class="ds-markdown">
+            <p>使用 <code>[left, right)</code> 时，循环条件是 <code>left &lt; right</code>。</p>
+            <pre><code class="language-python">def lower_bound(nums, target):
+    l, r = 0, len(nums)
+    while l &lt; r:
+        mid = (l + r) // 2
+        if nums[mid] &lt; target:
+            l = mid + 1
+        else:
+            r = mid
+    return l</code></pre>
+          </div>
+          <div class="ds-turn-actions">
+            <div class="ds-icon-button" role="button"><svg></svg></div>
+            <div class="ds-icon-button" role="button"><svg></svg></div>
+            <div class="ds-icon-button" role="button"><svg></svg></div>
+            <div class="ds-icon-button" role="button"><svg></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

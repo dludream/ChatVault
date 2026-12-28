@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatVault UI Visual Preview Harness (Offline)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --host-bg: #ffffff;
+      --host-bar: #f6f7f9;
+      --host-border: #e2e5ec;
+      --host-text: #111318;
+      --host-muted: #6b7280;
+      --host-bubble: #f1f5f9;
+      --host-code: #f8fafc;
+    }
+    html.dark {
+      color-scheme: dark;
+      --host-bg: #212121;
+      --host-bar: #171717;
+      --host-border: rgba(255, 255, 255, 0.12);
+      --host-text: #ececec;
+      --host-muted: #9ca3af;
+      --host-bubble: #2f2f2f;
+      --host-code: #171717;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--host-bg);
+      color: var(--host-text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .harness-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: var(--host-bar);
+      border-bottom: 1px solid var(--host-border);
+    }
+    .harness-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .harness-menus {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .harness-btn, .harness-link {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--host-border);
+      background: var(--host-bg);
+      color: var(--host-text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .harness-btn:hover, .harness-link:hover {
+      opacity: 0.86;
+    }
+    .harness-spacer { flex: 1; }
+    .harness-hint {
+      font-size: 12px;
+      color: var(--host-muted);
+    }
+    .thread-scroll-container {
+      max-width: 820px;
+      min-height: 520px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+      overflow-y: auto;
+    }
+    [data-rail-chat-transcript] {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 460px;
+    }
+    [data-turn-key] {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    [data-user-message-bubble] {
+      align-self: flex-end;
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--host-bubble);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    [data-response-body] {
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    [data-response-body] pre {
+      background: var(--host-code);
+      border: 1px solid var(--host-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
+    [data-response-body] table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+    }
+    [data-response-body] th, [data-response-body] td {
+      border: 1px solid var(--host-border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .thought-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--host-border);
+      background: var(--host-bar);
+      color: var(--host-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .turn-action-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .turn-action-controls button {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--host-border);
+      background: transparent;
+      color: var(--host-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const isInline = params.get('mode') === 'inline';
+      const gmStore = new Map([
+        [
+          'chatvault_custom_site_rules',
+          JSON.stringify([
+            {
+              id: 'chatgpt-preview',
+              name: isInline ? 'ChatGPT Inline Preview' : 'ChatGPT Safe Preview',
+              matches: ['file://*', 'http://127.0.0.1/*', 'http://localhost/*'],
+              safeMode: !isInline,
+              transcriptSel: '[data-rail-chat-transcript]',
+              turnSel: '[data-turn-key]',
+              unitSel: '[data-content-search-unit-key]',
+              userSel: '[data-user-message-bubble]',
+              asstSel: '[data-response-body]',
+              guardSel: 'pre, code, .markdown',
+            },
+          ]),
+        ],
+      ]);
+      window.__CV_GM_STORE__ = gmStore;
+
+      const menuEntries = new Map();
+      let menuSeq = 0;
+
+      function renderHarnessMenus() {
+        const host = document.getElementById('harness-menus');
+        if (!host) return;
+        host.textContent = '';
+        for (const [id, item] of menuEntries.entries()) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'harness-btn';
+          btn.setAttribute('data-harness-menu-id', String(id));
+          btn.textContent = item.name;
+          btn.onclick = () => item.fn();
+          host.appendChild(btn);
+        }
+      }
+
+      window.GM_getValue = (key, defVal) => (gmStore.has(key) ? gmStore.get(key) : defVal);
+      window.GM_setValue = (key, val) => { gmStore.set(key, val); };
+      window.GM_addStyle = (css) => {
+        const st = document.createElement('style');
+        st.textContent = css;
+        document.head.appendChild(st);
+      };
+      window.GM_openInTab = (url) => window.open(url, '_blank');
+      window.GM_registerMenuCommand = (name, fn) => {
+        const id = ++menuSeq;
+        menuEntries.set(id, { name, fn });
+        renderHarnessMenus();
+        return id;
+      };
+      window.GM_unregisterMenuCommand = (id) => {
+        menuEntries.delete(id);
+        renderHarnessMenus();
+      };
+      window.addEventListener('DOMContentLoaded', renderHarnessMenus);
+    })();
+  </script>
+</head>
+<body>
+  <header class="harness-bar">
+    <span class="harness-title">ChatVault Offline Preview</span>
+    <div id="harness-menus" class="harness-menus"></div>
+    <span class="harness-spacer"></span>
+    <span class="harness-hint">快捷键: Alt+Shift+E</span>
+    <button type="button" class="harness-btn" id="toggle-host-theme">切换宿主浅/深色</button>
+    <a class="harness-link" id="toggle-mode-link" href="?mode=inline">切换 Inline 模式</a>
+  </header>
+
+  <main class="thread-scroll-container">
+    <div data-rail-chat-transcript="true">
+      <div data-turn-key="preview-turn-1">
+        <div data-content-search-unit-key="preview-turn-1:0:user">
+          <div data-user-message-bubble="true">请用简洁的 Python 实现二分查找，并说明边界条件。</div>
+        </div>
+        <div data-content-search-unit-key="preview-turn-1:1:assistant">
+          <div class="thought-toggle"><button type="button" aria-expanded="false" style="all:inherit;border:0;margin:0;padding:0;cursor:pointer">已思考 8 秒</button></div>
+          <div data-response-body="preview-turn-1" class="markdown">
+            <p>下面是闭区间 <code>[l, r]</code> 写法的二分查找，循环不变量清晰，不容易死循环：</p>
+            <pre><code>def binary_search(nums, target):
+    l, r = 0, len(nums) - 1
+    while l <= r:
+        mid = l + (r - l) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            l = mid + 1
+        else:
+            r = mid - 1
+    return -1</code></pre>
+          </div>
+          <div class="turn-action-controls">
+            <button type="button" aria-label="复制">复制</button>
+            <button type="button" aria-label="反馈">反馈</button>
+          </div>
+        </div>
+      </div>
+
+      <div data-turn-key="preview-turn-2">
+        <div data-content-search-unit-key="preview-turn-2:0:user">
+          <div data-user-message-bubble="true">能否整理一个三种常见二分写法的对比表？</div>
+        </div>
+        <div data-content-search-unit-key="preview-turn-2:1:assistant">
+          <div data-response-body="preview-turn-2" class="markdown">
+            <p>三种常见写法的边界对照如下：</p>
+            <table>
+              <thead>
+                <tr><th>区间定义</th><th>循环条件</th><th>右指针更新</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>[l, r]</code></td><td><code>l &lt;= r</code></td><td><code>r = mid - 1</code></td></tr>
+                <tr><td><code>[l, r)</code></td><td><code>l &lt; r</code></td><td><code>r = mid</code></td></tr>
+                <tr><td><code>(l, r)</code></td><td><code>l + 1 &lt; r</code></td><td><code>r = mid</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="turn-action-controls">
+            <button type="button" aria-label="复制">复制</button>
+            <button type="button" aria-label="反馈">反馈</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const isInline = new URLSearchParams(location.search).get('mode') === 'inline';
+      const modeLink = document.getElementById('toggle-mode-link');
+      if (isInline) {
+        modeLink.href = '?mode=safe';
+        modeLink.textContent = '切换 Safe Mode';
+      }
+      document.getElementById('toggle-host-theme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+    })();
+  </script>
+  <script src="../../dist/chat-vault.user.js"></script>
+</body>
+</html>

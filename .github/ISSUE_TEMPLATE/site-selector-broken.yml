@@ -1,0 +1,59 @@
+name: Site Selector Broken / Request New Site
+description: Report broken selectors on a supported AI chat website or submit dumpDebug() output for a new site.
+title: "[Site Adapter] "
+labels: ["site-adapter", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep ChatVault's **Site Adapters** accurate!
+        Please run the **Dump debug info** (`输出诊断信息`) **Menu Command** in Tampermonkey on the affected page, then paste the DevTools Console output below.
+
+  - type: input
+    id: site
+    attributes:
+      label: Target AI Website & URL Pattern
+      description: Which site is affected? (e.g. ChatGPT `https://chatgpt.com/c/...`, DeepSeek, or an unlisted site)
+      placeholder: https://example.com/chat/*
+    validations:
+      required: true
+
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: What happened?
+      options:
+        - Capture returned empty / missed turns
+        - Turn Trigger button is missing or injected in the wrong place
+        - Export Chrome (buttons / tooltips / avatars) leaked into PDF or Markdown
+        - Collapsed thinking / reasoning block did not export as expected
+        - Requesting support for a new unlisted AI chat site
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, Userscript Manager, and ChatVault Version
+      placeholder: Chrome 131 + Tampermonkey 5.3 + ChatVault v0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: debug_output
+    attributes:
+      label: dumpDebug() Console Output
+      description: |
+        Open DevTools Console, run **Dump debug info** (`输出诊断信息`) from the userscript menu, and paste the full `[ChatVault] Diagnostic Report` block (including the auto-generated Site Adapter skeleton if shown).
+        **Please redact any private conversation snippets before submitting.**
+      render: text
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy_confirm
+    attributes:
+      label: Privacy Check
+      options:
+        - label: I removed any personal prompts, cookies, or private URLs/tokens from the pasted output.
+          required: true

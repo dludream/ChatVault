@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>IntranetChat - 架构评审纪要</title>
+</head>
+<body>
+  <main class="ic-workspace">
+    <div class="ic-scroll-thread">
+      <div class="ic-turn-card" data-turn-id="ic-1">
+        <div class="ic-msg-user" data-role="user">请总结本次服务拆分的三个风险点。</div>
+        <div class="ic-msg-assistant" data-role="assistant">
+          <div class="markdown">
+            <p>主要有跨库事务一致性、接口延迟放大与灰度回滚复杂度三项风险。</p>
+          </div>
+          <div class="ic-actions">
+            <button type="button" aria-label="复制">复制</button>
+            <button type="button" aria-label="点赞">点赞</button>
+          </div>
+        </div>
+      </div>
+      <div class="ic-turn-card" data-turn-id="ic-2">
+        <div class="ic-msg-user" data-role="user">给出对应的缓解方案。</div>
+        <div class="ic-msg-assistant" data-role="assistant">
+          <div class="markdown">
+            <p>建议采用本地消息表、批量聚合接口与双写开关。</p>
+          </div>
+          <div class="ic-actions">
+            <button type="button" aria-label="复制">复制</button>
+            <button type="button" aria-label="点赞">点赞</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
