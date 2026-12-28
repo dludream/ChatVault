@@ -1,9 +1,12 @@
 // ==UserScript==
 // @name         ChatVault — Local-First AI Chat Exporter
-// @namespace    https://github.com/chatvault/chat-vault
+// @namespace    https://github.com/dludream/ChatVault
 // @version      0.1.0
+// @author       dludream <admin@zhicuo.net>
 // @license      MIT
 // @description  Local-first AI chat exporter with modular Site Adapters, zero-intrusion Safe Mode, 1:1 A4 PDF Print Density, pure Markdown export, and Custom Site Rules.
+// @homepageURL  https://github.com/dludream/ChatVault
+// @supportURL   https://github.com/dludream/ChatVault/issues
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @match        https://claude.ai/*
@@ -316,6 +319,14 @@
           tabExport: '导出',
           tabDiagnostics: '诊断',
           tabRules: '站点规则',
+          aboutTitle: '关于',
+          aboutTagline: '本地优先的 AI 对话导出与知识库工具（零网络请求）',
+          aboutRepoLabel: 'GitHub 仓库',
+          aboutIssuesLabel: '问题反馈',
+          aboutEmailLabel: '联系邮箱',
+          aboutCopyEmail: '复制邮箱',
+          aboutEmailCopied: '✓ 已复制',
+          aboutLicense: '开源协议 · MIT License',
           settingsTitle: '偏好设置',
           themeLabel: '外观主题',
           themeAuto: '自动',
@@ -419,6 +430,14 @@
           tabExport: 'Export',
           tabDiagnostics: 'Diagnostics',
           tabRules: 'Site Rules',
+          aboutTitle: 'About',
+          aboutTagline: 'Local-first AI chat exporter & knowledge vault (zero network)',
+          aboutRepoLabel: 'GitHub Repo',
+          aboutIssuesLabel: 'Report Issue',
+          aboutEmailLabel: 'Email',
+          aboutCopyEmail: 'Copy email',
+          aboutEmailCopied: '✓ Copied',
+          aboutLicense: 'MIT License',
           settingsTitle: 'Preferences',
           themeLabel: 'Appearance',
           themeAuto: 'Auto',
@@ -2351,6 +2370,16 @@
       ['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' }],
       ['path', { d: 'm9 12 2 2 4-4' }],
     ],
+    info: [
+      ['circle', { cx: '12', cy: '12', r: '9' }],
+      ['line', { x1: '12', y1: '16', x2: '12', y2: '12' }],
+      ['line', { x1: '12', y1: '8', x2: '12.01', y2: '8' }],
+    ],
+    external: [
+      ['path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' }],
+      ['polyline', { points: '15 3 21 3 21 9' }],
+      ['line', { x1: '10', y1: '14', x2: '21', y2: '3' }],
+    ],
   };
 
   function detectHostDarkTheme(doc = typeof document !== 'undefined' ? document : null) {
@@ -2516,7 +2545,7 @@
     animation:cv-panel-in .16s cubic-bezier(.16,1,.3,1);
   }
   .cv-panel button,.cv-panel input,.cv-panel textarea{font-family:inherit}
-  .cv-panel button:focus-visible,.cv-panel input:focus-visible,.cv-panel textarea:focus-visible{
+  .cv-panel button:focus-visible,.cv-panel input:focus-visible,.cv-panel textarea:focus-visible,.cv-panel a:focus-visible{
     outline:2px solid var(--cv-brand);outline-offset:1px;
   }
   .cv-header{
@@ -2797,7 +2826,21 @@
   .cv-textarea:focus{border-color:var(--cv-brand);background:var(--cv-bg)}
   .cv-status-line{min-height:20px;font-size:12.5px;font-weight:500}
   .cv-status-ok{color:var(--cv-ok-fg)}
-  .cv-status-err{color:var(--cv-err-fg)}`;
+  .cv-status-err{color:var(--cv-err-fg)}
+  .cv-about-popover{width:312px;gap:10px}
+  .cv-about-head{display:flex;align-items:center;gap:8px}
+  .cv-about-ver{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--cv-brand-soft);color:var(--cv-brand);border:1px solid var(--cv-brand-border);font-variant-numeric:tabular-nums}
+  .cv-about-desc{font-size:12px;line-height:1.48;color:var(--cv-text-secondary)}
+  .cv-about-links{display:flex;flex-direction:column;gap:7px;padding:8px 0;border-top:1px solid var(--cv-border);border-bottom:1px solid var(--cv-border)}
+  .cv-about-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+  .cv-about-row-label{font-size:12px;color:var(--cv-text-muted);flex-shrink:0}
+  .cv-about-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--cv-brand);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cv-about-link:hover{text-decoration:underline}
+  .cv-about-email-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
+  .cv-about-copy-btn{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;border:1px solid var(--cv-border);background:var(--cv-bg-subtle);color:var(--cv-text-secondary);font-size:11px;cursor:pointer;flex-shrink:0;transition:background .12s,color .12s,border-color .12s}
+  .cv-about-copy-btn:hover{background:var(--cv-bg-hover);color:var(--cv-text);border-color:var(--cv-border-strong)}
+  .cv-about-copy-btn.cv-about-copy-ok{color:var(--cv-ok-fg);border-color:var(--cv-ok-border);background:var(--cv-ok-bg)}
+  .cv-about-foot{font-size:11.5px;color:var(--cv-text-muted);display:flex;align-items:center;justify-content:space-between}`;
   }
 
   function buildToastStylesCss() {
@@ -6201,6 +6244,10 @@
   }
 
   /* --- core/picker.js --- */
+  const ABOUT_REPO_URL = 'https://github.com/dludream/ChatVault';
+  const ABOUT_ISSUES_URL = 'https://github.com/dludream/ChatVault/issues';
+  const ABOUT_EMAIL = 'admin@zhicuo.net';
+
   let activePanelCloser = null;
 
   function isPanelOpen() {
@@ -6338,7 +6385,18 @@
         nav.appendChild(b);
       });
 
+      const copyDoc = SAFE_MODE ? null : document;
+      const copyContainer = SAFE_MODE ? null : document.body;
+
       const headerActions = el('div', 'cv-header-actions');
+      const aboutBtn = el('button', 'cv-icon-btn');
+      aboutBtn.type = 'button';
+      aboutBtn.title = T.aboutTitle;
+      aboutBtn.setAttribute('aria-label', T.aboutTitle);
+      aboutBtn.setAttribute('aria-expanded', 'false');
+      aboutBtn.setAttribute('data-cv-about-btn', '1');
+      aboutBtn.appendChild(createIcon('info', 16, document));
+
       const settingsBtn = el('button', 'cv-icon-btn');
       settingsBtn.type = 'button';
       settingsBtn.title = T.settingsTitle;
@@ -6353,7 +6411,7 @@
       closeBtn.setAttribute('aria-label', T.cancel);
       closeBtn.setAttribute('data-cv-close', '1');
       closeBtn.appendChild(createIcon('close', 16, document));
-      headerActions.append(settingsBtn, closeBtn);
+      headerActions.append(aboutBtn, settingsBtn, closeBtn);
 
       /* --- Settings Popover --- */
       const popover = el('div', 'cv-popover');
@@ -6410,16 +6468,96 @@
       kbdRow.appendChild(kbdGroup);
       popover.appendChild(kbdRow);
 
+      /* --- About Popover --- */
+      const aboutVersion = typeof CHATVAULT_VERSION !== 'undefined' ? CHATVAULT_VERSION : '0.1.0';
+      const aboutPopover = el('div', 'cv-popover cv-about-popover');
+      aboutPopover.setAttribute('data-cv-about-popover', '1');
+
+      const aboutHead = el('div', 'cv-about-head');
+      aboutHead.append(
+        el('span', 'cv-pop-title', 'ChatVault'),
+        el('span', 'cv-about-ver', `v${aboutVersion}`)
+      );
+
+      const aboutLinks = el('div', 'cv-about-links');
+
+      const repoRow = el('div', 'cv-about-row');
+      const repoLink = el('a', 'cv-about-link');
+      repoLink.setAttribute('href', ABOUT_REPO_URL);
+      repoLink.setAttribute('target', '_blank');
+      repoLink.setAttribute('rel', 'noopener noreferrer');
+      repoLink.setAttribute('data-cv-about-repo', '1');
+      repoLink.append(el('span', '', 'github.com/dludream/ChatVault'), createIcon('external', 12, document));
+      repoRow.append(el('span', 'cv-about-row-label', T.aboutRepoLabel), repoLink);
+
+      const issuesRow = el('div', 'cv-about-row');
+      const issuesLink = el('a', 'cv-about-link');
+      issuesLink.setAttribute('href', ABOUT_ISSUES_URL);
+      issuesLink.setAttribute('target', '_blank');
+      issuesLink.setAttribute('rel', 'noopener noreferrer');
+      issuesLink.setAttribute('data-cv-about-issues', '1');
+      issuesLink.append(el('span', '', 'dludream/ChatVault/issues'), createIcon('external', 12, document));
+      issuesRow.append(el('span', 'cv-about-row-label', T.aboutIssuesLabel), issuesLink);
+
+      const emailRow = el('div', 'cv-about-row');
+      const emailWrap = el('div', 'cv-about-email-wrap');
+      const emailLink = el('a', 'cv-about-link', ABOUT_EMAIL);
+      emailLink.setAttribute('href', `mailto:${ABOUT_EMAIL}`);
+      emailLink.setAttribute('data-cv-about-email', '1');
+
+      const copyEmailBtn = el('button', 'cv-about-copy-btn');
+      copyEmailBtn.type = 'button';
+      copyEmailBtn.title = T.aboutCopyEmail;
+      copyEmailBtn.setAttribute('aria-label', T.aboutCopyEmail);
+      copyEmailBtn.setAttribute('data-cv-about-copy-email', '1');
+      copyEmailBtn.appendChild(createIcon('copy', 12, document));
+
+      let aboutCopyTimer = null;
+      copyEmailBtn.onclick = async () => {
+        const ok = await copyTextToClipboard(ABOUT_EMAIL, copyDoc, navigator, copyContainer);
+        if (!ok) return;
+        if (aboutCopyTimer) clearTimeout(aboutCopyTimer);
+        copyEmailBtn.classList.add('cv-about-copy-ok');
+        copyEmailBtn.textContent = T.aboutEmailCopied;
+        aboutCopyTimer = setTimeout(() => {
+          aboutCopyTimer = null;
+          copyEmailBtn.classList.remove('cv-about-copy-ok');
+          copyEmailBtn.textContent = '';
+          copyEmailBtn.appendChild(createIcon('copy', 12, document));
+        }, 1800);
+      };
+
+      emailWrap.append(emailLink, copyEmailBtn);
+      emailRow.append(el('span', 'cv-about-row-label', T.aboutEmailLabel), emailWrap);
+
+      aboutLinks.append(repoRow, issuesRow, emailRow);
+      aboutPopover.append(
+        aboutHead,
+        el('div', 'cv-about-desc', T.aboutTagline),
+        aboutLinks,
+        el('div', 'cv-about-foot', T.aboutLicense)
+      );
+
+      const setAboutOpen = (open) => {
+        if (open) setPopoverOpen(false);
+        aboutPopover.classList.toggle('cv-open', !!open);
+        aboutBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
       const setPopoverOpen = (open) => {
+        if (open) setAboutOpen(false);
         popover.classList.toggle('cv-open', !!open);
         settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      aboutBtn.onclick = (ev) => {
+        if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        setAboutOpen(!aboutPopover.classList.contains('cv-open'));
       };
       settingsBtn.onclick = (ev) => {
         if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
         setPopoverOpen(!popover.classList.contains('cv-open'));
       };
 
-      header.append(brand, nav, headerActions, popover);
+      header.append(brand, nav, headerActions, popover, aboutPopover);
 
       /* --- Views --- */
       const exportView = el('div', 'cv-view');
@@ -6827,8 +6965,6 @@
         diagSkeletonPre.textContent = latestReport.skeleton.adapterCode;
       };
 
-      const copyDoc = SAFE_MODE ? null : document;
-      const copyContainer = SAFE_MODE ? null : document.body;
       const showDiagMsg = (msg) => { diagStatusLine.textContent = msg; };
 
       refreshDiagBtn.onclick = () => {
@@ -6947,6 +7083,10 @@
       const close = (val) => {
         if (closed) return;
         closed = true;
+        if (aboutCopyTimer) {
+          clearTimeout(aboutCopyTimer);
+          aboutCopyTimer = null;
+        }
         if (activePanelCloser === close) activePanelCloser = null;
         document.removeEventListener('keydown', onKey, true);
         window.removeEventListener('mouseup', stopDrag);
@@ -6958,8 +7098,9 @@
       const onKey = (ev) => {
         if (ev.key === 'Escape') {
           ev.stopPropagation();
-          if (popover.classList.contains('cv-open')) {
+          if (popover.classList.contains('cv-open') || aboutPopover.classList.contains('cv-open')) {
             setPopoverOpen(false);
+            setAboutOpen(false);
             return;
           }
           close(null);
@@ -7027,6 +7168,9 @@
       panel.addEventListener('mousedown', (ev) => {
         if (popover.classList.contains('cv-open') && ev && ev.target && !popover.contains(ev.target) && !settingsBtn.contains(ev.target)) {
           setPopoverOpen(false);
+        }
+        if (aboutPopover.classList.contains('cv-open') && ev && ev.target && !aboutPopover.contains(ev.target) && !aboutBtn.contains(ev.target)) {
+          setAboutOpen(false);
         }
       });
       mask.addEventListener('mousedown', (ev) => {

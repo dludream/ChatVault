@@ -26,6 +26,10 @@ import { copyTextToClipboard, h } from './dom.js';
 import { buildPanelStylesCss, createIcon, resolveEffectiveTheme } from './ui-theme.js';
 import { collectDiagnosticsReport, dumpDebug, generateAdapterSkeleton } from './diagnostics.js';
 
+const ABOUT_REPO_URL = 'https://github.com/dludream/ChatVault';
+const ABOUT_ISSUES_URL = 'https://github.com/dludream/ChatVault/issues';
+const ABOUT_EMAIL = 'admin@zhicuo.net';
+
 let activePanelCloser = null;
 
 export function isPanelOpen() {
@@ -163,7 +167,18 @@ export function showPicker(entries, customTitle, opts = {}) {
       nav.appendChild(b);
     });
 
+    const copyDoc = SAFE_MODE ? null : document;
+    const copyContainer = SAFE_MODE ? null : document.body;
+
     const headerActions = el('div', 'cv-header-actions');
+    const aboutBtn = el('button', 'cv-icon-btn');
+    aboutBtn.type = 'button';
+    aboutBtn.title = T.aboutTitle;
+    aboutBtn.setAttribute('aria-label', T.aboutTitle);
+    aboutBtn.setAttribute('aria-expanded', 'false');
+    aboutBtn.setAttribute('data-cv-about-btn', '1');
+    aboutBtn.appendChild(createIcon('info', 16, document));
+
     const settingsBtn = el('button', 'cv-icon-btn');
     settingsBtn.type = 'button';
     settingsBtn.title = T.settingsTitle;
@@ -178,7 +193,7 @@ export function showPicker(entries, customTitle, opts = {}) {
     closeBtn.setAttribute('aria-label', T.cancel);
     closeBtn.setAttribute('data-cv-close', '1');
     closeBtn.appendChild(createIcon('close', 16, document));
-    headerActions.append(settingsBtn, closeBtn);
+    headerActions.append(aboutBtn, settingsBtn, closeBtn);
 
     /* --- Settings Popover --- */
     const popover = el('div', 'cv-popover');
@@ -235,16 +250,96 @@ export function showPicker(entries, customTitle, opts = {}) {
     kbdRow.appendChild(kbdGroup);
     popover.appendChild(kbdRow);
 
+    /* --- About Popover --- */
+    const aboutVersion = typeof CHATVAULT_VERSION !== 'undefined' ? CHATVAULT_VERSION : '0.1.0';
+    const aboutPopover = el('div', 'cv-popover cv-about-popover');
+    aboutPopover.setAttribute('data-cv-about-popover', '1');
+
+    const aboutHead = el('div', 'cv-about-head');
+    aboutHead.append(
+      el('span', 'cv-pop-title', 'ChatVault'),
+      el('span', 'cv-about-ver', `v${aboutVersion}`)
+    );
+
+    const aboutLinks = el('div', 'cv-about-links');
+
+    const repoRow = el('div', 'cv-about-row');
+    const repoLink = el('a', 'cv-about-link');
+    repoLink.setAttribute('href', ABOUT_REPO_URL);
+    repoLink.setAttribute('target', '_blank');
+    repoLink.setAttribute('rel', 'noopener noreferrer');
+    repoLink.setAttribute('data-cv-about-repo', '1');
+    repoLink.append(el('span', '', 'github.com/dludream/ChatVault'), createIcon('external', 12, document));
+    repoRow.append(el('span', 'cv-about-row-label', T.aboutRepoLabel), repoLink);
+
+    const issuesRow = el('div', 'cv-about-row');
+    const issuesLink = el('a', 'cv-about-link');
+    issuesLink.setAttribute('href', ABOUT_ISSUES_URL);
+    issuesLink.setAttribute('target', '_blank');
+    issuesLink.setAttribute('rel', 'noopener noreferrer');
+    issuesLink.setAttribute('data-cv-about-issues', '1');
+    issuesLink.append(el('span', '', 'dludream/ChatVault/issues'), createIcon('external', 12, document));
+    issuesRow.append(el('span', 'cv-about-row-label', T.aboutIssuesLabel), issuesLink);
+
+    const emailRow = el('div', 'cv-about-row');
+    const emailWrap = el('div', 'cv-about-email-wrap');
+    const emailLink = el('a', 'cv-about-link', ABOUT_EMAIL);
+    emailLink.setAttribute('href', `mailto:${ABOUT_EMAIL}`);
+    emailLink.setAttribute('data-cv-about-email', '1');
+
+    const copyEmailBtn = el('button', 'cv-about-copy-btn');
+    copyEmailBtn.type = 'button';
+    copyEmailBtn.title = T.aboutCopyEmail;
+    copyEmailBtn.setAttribute('aria-label', T.aboutCopyEmail);
+    copyEmailBtn.setAttribute('data-cv-about-copy-email', '1');
+    copyEmailBtn.appendChild(createIcon('copy', 12, document));
+
+    let aboutCopyTimer = null;
+    copyEmailBtn.onclick = async () => {
+      const ok = await copyTextToClipboard(ABOUT_EMAIL, copyDoc, navigator, copyContainer);
+      if (!ok) return;
+      if (aboutCopyTimer) clearTimeout(aboutCopyTimer);
+      copyEmailBtn.classList.add('cv-about-copy-ok');
+      copyEmailBtn.textContent = T.aboutEmailCopied;
+      aboutCopyTimer = setTimeout(() => {
+        aboutCopyTimer = null;
+        copyEmailBtn.classList.remove('cv-about-copy-ok');
+        copyEmailBtn.textContent = '';
+        copyEmailBtn.appendChild(createIcon('copy', 12, document));
+      }, 1800);
+    };
+
+    emailWrap.append(emailLink, copyEmailBtn);
+    emailRow.append(el('span', 'cv-about-row-label', T.aboutEmailLabel), emailWrap);
+
+    aboutLinks.append(repoRow, issuesRow, emailRow);
+    aboutPopover.append(
+      aboutHead,
+      el('div', 'cv-about-desc', T.aboutTagline),
+      aboutLinks,
+      el('div', 'cv-about-foot', T.aboutLicense)
+    );
+
+    const setAboutOpen = (open) => {
+      if (open) setPopoverOpen(false);
+      aboutPopover.classList.toggle('cv-open', !!open);
+      aboutBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
     const setPopoverOpen = (open) => {
+      if (open) setAboutOpen(false);
       popover.classList.toggle('cv-open', !!open);
       settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    aboutBtn.onclick = (ev) => {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      setAboutOpen(!aboutPopover.classList.contains('cv-open'));
     };
     settingsBtn.onclick = (ev) => {
       if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
       setPopoverOpen(!popover.classList.contains('cv-open'));
     };
 
-    header.append(brand, nav, headerActions, popover);
+    header.append(brand, nav, headerActions, popover, aboutPopover);
 
     /* --- Views --- */
     const exportView = el('div', 'cv-view');
@@ -652,8 +747,6 @@ export function showPicker(entries, customTitle, opts = {}) {
       diagSkeletonPre.textContent = latestReport.skeleton.adapterCode;
     };
 
-    const copyDoc = SAFE_MODE ? null : document;
-    const copyContainer = SAFE_MODE ? null : document.body;
     const showDiagMsg = (msg) => { diagStatusLine.textContent = msg; };
 
     refreshDiagBtn.onclick = () => {
@@ -772,6 +865,10 @@ export function showPicker(entries, customTitle, opts = {}) {
     const close = (val) => {
       if (closed) return;
       closed = true;
+      if (aboutCopyTimer) {
+        clearTimeout(aboutCopyTimer);
+        aboutCopyTimer = null;
+      }
       if (activePanelCloser === close) activePanelCloser = null;
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('mouseup', stopDrag);
@@ -783,8 +880,9 @@ export function showPicker(entries, customTitle, opts = {}) {
     const onKey = (ev) => {
       if (ev.key === 'Escape') {
         ev.stopPropagation();
-        if (popover.classList.contains('cv-open')) {
+        if (popover.classList.contains('cv-open') || aboutPopover.classList.contains('cv-open')) {
           setPopoverOpen(false);
+          setAboutOpen(false);
           return;
         }
         close(null);
@@ -852,6 +950,9 @@ export function showPicker(entries, customTitle, opts = {}) {
     panel.addEventListener('mousedown', (ev) => {
       if (popover.classList.contains('cv-open') && ev && ev.target && !popover.contains(ev.target) && !settingsBtn.contains(ev.target)) {
         setPopoverOpen(false);
+      }
+      if (aboutPopover.classList.contains('cv-open') && ev && ev.target && !aboutPopover.contains(ev.target) && !aboutBtn.contains(ev.target)) {
+        setAboutOpen(false);
       }
     });
     mask.addEventListener('mousedown', (ev) => {

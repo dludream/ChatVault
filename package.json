@@ -2,6 +2,15 @@
   "name": "chat-vault",
   "version": "0.1.0",
   "description": "Local-First AI Chat Exporter & Personal Knowledge Vault",
+  "author": "dludream <admin@zhicuo.net>",
+  "homepage": "https://github.com/dludream/ChatVault",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dludream/ChatVault.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dludream/ChatVault/issues"
+  },
   "type": "module",
   "license": "MIT",
   "bin": {

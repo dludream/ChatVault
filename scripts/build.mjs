@@ -104,10 +104,13 @@ export async function assembleUserscript() {
   const matchHeaders = allMatches.map((m) => `// @match        ${m}`).join('\n');
   const header = `// ==UserScript==
 // @name         ChatVault — Local-First AI Chat Exporter
-// @namespace    https://github.com/chatvault/chat-vault
+// @namespace    https://github.com/dludream/ChatVault
 // @version      ${version}
+// @author       dludream <admin@zhicuo.net>
 // @license      MIT
 // @description  Local-first AI chat exporter with modular Site Adapters, zero-intrusion Safe Mode, 1:1 A4 PDF Print Density, pure Markdown export, and Custom Site Rules.
+// @homepageURL  https://github.com/dludream/ChatVault
+// @supportURL   https://github.com/dludream/ChatVault/issues
 ${matchHeaders}
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand

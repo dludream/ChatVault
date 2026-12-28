@@ -340,6 +340,7 @@ export function createMockDOM(title = 'ChatGPT - Test') {
     _bodyOrHeadAppends: [],
     _scrollWrites: [],
     _shadowsCreated: [],
+    _listeners: new Map(),
     shadowStore,
     get title() { return this._title; },
     set title(v) { this._mutations.push('title=' + v); this._title = v; },
@@ -363,8 +364,15 @@ export function createMockDOM(title = 'ChatGPT - Test') {
     querySelectorAll(sel) { return this.documentElement.querySelectorAll(sel); },
     querySelector(sel) { return this.documentElement.querySelector(sel); },
     getElementById(id) { return this.querySelector('#' + id); },
-    addEventListener() {},
-    removeEventListener() {},
+    addEventListener(type, fn) {
+      const list = this._listeners.get(type) || [];
+      list.push(fn);
+      this._listeners.set(type, list);
+    },
+    removeEventListener(type, fn) {
+      const list = this._listeners.get(type) || [];
+      this._listeners.set(type, list.filter((f) => f !== fn));
+    },
     execCommand() { return true; },
   };
   doc.documentElement = new MockElement('html', doc);
@@ -737,6 +745,14 @@ $1`
         ...ev,
       };
       (windowListeners.get('keydown') || []).forEach((fn) => fn(eventObj));
+    },
+    dispatchDocumentKeydown(ev) {
+      const eventObj = {
+        preventDefault() {},
+        stopPropagation() {},
+        ...ev,
+      };
+      (hostDoc._listeners.get('keydown') || []).slice().forEach((fn) => fn(eventObj));
     },
     get lsTouched() { return lsTouched; },
     get observerCount() { return observerCount; },

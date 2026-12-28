@@ -311,4 +311,79 @@ describe('AI Chat Export userscript', () => {
     assert.equal(env.lsTouched, false);
     assert.equal(env.observerCount, 1);
   });
+
+  it('Top-right About button opens mutually exclusive popover with repo/email links, copy action, and Escape dismissal', async () => {
+    const host = buildVirtualizedChatGptHost();
+    let clipboardOut = '';
+    const env = runUserscriptInSandbox({
+      hostname: 'chatgpt.com',
+      hostDoc: host.doc,
+      openImpl: () => null,
+      gmOpenImpl: () => {},
+      clipboardWrite: async (txt) => { clipboardOut = txt; },
+    });
+
+    env.dispatchWindowKeydown({ altKey: true, shiftKey: true, code: 'KeyE', key: 'E' });
+    await waitUntil(() => host.doc._shadowsCreated.length === 1);
+    assert.equal(env.api.isPanelOpen(), true);
+
+    const sr = host.doc._shadowsCreated[0].sr;
+    const actions = sr.querySelector('.cv-header-actions');
+    const actionBtns = actions.querySelectorAll('button');
+    assert.equal(actionBtns.length, 3);
+    assert.equal(actionBtns[0].getAttribute('data-cv-about-btn'), '1');
+    assert.equal(actionBtns[1].getAttribute('data-cv-settings-btn'), '1');
+    assert.equal(actionBtns[2].getAttribute('data-cv-close'), '1');
+
+    const aboutBtn = actionBtns[0];
+    const settingsBtn = actionBtns[1];
+    const aboutPop = sr.querySelector('[data-cv-about-popover="1"]');
+    const settingsPop = sr.querySelector('[data-cv-settings-popover="1"]');
+
+    aboutBtn.click();
+    assert.equal(aboutPop.classList.contains('cv-open'), true);
+    assert.equal(aboutBtn.getAttribute('aria-expanded'), 'true');
+    assert.ok(aboutPop.textContent.includes('v0.1.0'));
+    assert.ok(aboutPop.textContent.includes('MIT License'));
+
+    const repoLink = sr.querySelector('[data-cv-about-repo="1"]');
+    assert.equal(repoLink.getAttribute('href'), 'https://github.com/dludream/ChatVault');
+    assert.equal(repoLink.getAttribute('target'), '_blank');
+    assert.equal(repoLink.getAttribute('rel'), 'noopener noreferrer');
+
+    const issuesLink = sr.querySelector('[data-cv-about-issues="1"]');
+    assert.equal(issuesLink.getAttribute('href'), 'https://github.com/dludream/ChatVault/issues');
+    assert.equal(issuesLink.getAttribute('target'), '_blank');
+    assert.equal(issuesLink.getAttribute('rel'), 'noopener noreferrer');
+
+    const emailLink = sr.querySelector('[data-cv-about-email="1"]');
+    assert.equal(emailLink.getAttribute('href'), 'mailto:admin@zhicuo.net');
+
+    // Mutual exclusion with settings popover
+    settingsBtn.click();
+    assert.equal(aboutPop.classList.contains('cv-open'), false);
+    assert.equal(aboutBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(settingsPop.classList.contains('cv-open'), true);
+
+    aboutBtn.click();
+    assert.equal(settingsPop.classList.contains('cv-open'), false);
+    assert.equal(settingsBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(aboutPop.classList.contains('cv-open'), true);
+
+    // Copy email without touching host document
+    const copyEmailBtn = sr.querySelector('[data-cv-about-copy-email="1"]');
+    copyEmailBtn.click();
+    await waitUntil(() => clipboardOut === 'admin@zhicuo.net' && copyEmailBtn.textContent.includes('已复制'));
+    assert.equal(copyEmailBtn.classList.contains('cv-about-copy-ok'), true);
+    assert.deepEqual(host.doc._bodyOrHeadAppends, []);
+    assert.equal(env.lsTouched, false);
+
+    // First Escape closes only the About popover; second Escape closes the panel
+    env.dispatchDocumentKeydown({ key: 'Escape' });
+    assert.equal(aboutPop.classList.contains('cv-open'), false);
+    assert.equal(env.api.isPanelOpen(), true);
+
+    env.dispatchDocumentKeydown({ key: 'Escape' });
+    assert.equal(env.api.isPanelOpen(), false);
+  });
 });
